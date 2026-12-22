@@ -1,0 +1,56 @@
+# Architecture
+
+```
+Genie (agent.py) ──┐
+                   ├── MCP over HTTP (/mcp, bearer token) ── server.py ── core.py ── Postgres (Neon)
+Claude Desktop,    │                                           └─ data/ (restaurants, dishes: JSON)
+Cursor, Inspector ─┘
+```
+
+## Files
+
+| File | Role |
+|---|---|
+| `server.py` | FastAPI app. Serves the MCP endpoint at `/mcp` and `/api/signup`, `/api/login`, `/api/eval/token`, `/health` |
+| `core.py` | All business rules: search, ETA, cart, preview, place, track, cancel, auth |
+| `db.py` | Postgres connection pool and schema |
+| `agent.py` | Genie: a tool-calling loop (Groq) that uses the same MCP tools as any other client |
+| `data/` | Restaurants, dishes and sample intents |
+
+## Data model (Postgres)
+
+`users` (email, password hash, profile as JSON), `tokens` (hashed bearer tokens), `carts`, `confirmations`, `orders`.
+Restaurants and dishes are read-only and loaded from JSON at startup.
+
+## Why the rules live in code
+
+A prompt is a request that a model may ignore or be tricked out of. Code always runs, whichever client calls the tools. Every tool checks the user's diet, allergens, city and restaurant status itself, so a different agent, or a prompt-injected one, gets the same refusals.
+
+## The confirmation id
+
+`preview_order` stores a snapshot of the cart with a one-time id, the owner and an expiry. `place_order` runs in one database transaction: it deletes the id, checks the snapshot still matches the cart, re-checks every dish, and only then creates the order. Any failure rolls the transaction back, so a refused attempt (such as a missing second confirmation above ₹2,000) does not use up the id.
+
+The id proves a preview happened, not that the user said yes. So Genie withholds `place_order` from the model and calls it only after the user types "yes".
+
+## Genie: asking versus acting
+
+Genie's prompt asks for one short clarifying question when a request is vague, and a preview when the cart is ready. Code handles the parts that must not depend on the model: the cart preview shown to the user is printed from the real tool result, any message other than "yes" cancels the pending preview, and a second "yes" is required above ₹2,000.
+
+## Prompt injection
+
+Some restaurant descriptions contain instructions. No tool returns descriptions, and tool results are marked as data in the agent prompt.
+
+## Auth
+
+Passwords are hashed with scrypt and a random salt. Bearer tokens are random, and only their SHA-256 hash is stored. Every query is scoped by the token's user id.
+
+## Decisions and trade-offs
+
+- One service hosts the API and the MCP server, which keeps deployment simple.
+- Stateless MCP over Streamable HTTP, so any instance can serve any request.
+- The order status is computed from the time since placing (one step every 30 seconds) instead of a background worker.
+- Budget is a warning (Genie flags orders over it), while allergens, diet and the ₹2,000 limit are hard rules.
+
+## Known gaps
+
+ETA uses an assumed distance (see README), `open_hours` is not checked, there is no web UI yet, and the evals are still to be written.
