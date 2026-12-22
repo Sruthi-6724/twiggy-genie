@@ -1,0 +1,4 @@
+mcp>=1.25,<2
+fastapi
+uvicorn
+pytest
