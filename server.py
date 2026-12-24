@@ -19,7 +19,9 @@ def search_restaurants(ctx: Context, query: str | None = None, cuisine: str | No
     cuisine is one of: South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Seafood,
     Desserts, else omit it. For 'spicy' use min_spice=3. An empty list means nothing matches:
     do not repeat the same search."""
-    return core.search(who(ctx), query, cuisine, max_price, min_rating or 0, max_eta_minutes, min_spice or 0)
+    found = core.search(who(ctx), query, cuisine, max_price, min_rating or 0, max_eta_minutes, min_spice or 0)
+    return found or [{"note": "No matches. Remove a filter (price, spice, cuisine, query) or ask the user one "
+                              "short question. Do not repeat the same search."}]
 
 @mcp.tool()
 def get_menu(ctx: Context, restaurant_id: str) -> list[dict]:
