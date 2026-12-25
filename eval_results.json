@@ -1,350 +1,256 @@
 {
  "summary": {
-  "intents_run": 24,
-  "task_success": "0/24",
+  "intents_run": 20,
+  "task_success": "19/20",
   "constraint_violations": 0,
-  "avg_tool_calls": 0.0,
-  "avg_latency_seconds": 0.0,
-  "total_tokens": 0,
-  "estimated_cost_usd": 0.0,
-  "model": "openai/gpt-oss-120b"
+  "avg_tool_calls": 3.0,
+  "avg_latency_seconds": 42.6,
+  "total_tokens": 162482,
+  "estimated_cost_usd": 0.0331,
+  "model": "openai/gpt-oss-20b"
  },
  "results": [
   {
    "id": 1,
    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.1,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 7.1,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 5232,
+   "completion_tokens": 724
   },
   {
    "id": 2,
    "text": "get me a light jain lunch",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 31.7,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 7599,
+   "completion_tokens": 716
   },
   {
    "id": 3,
    "text": "I want prawn curry",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
+   "seconds": 1.0,
    "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "llm_calls": 1,
+   "prompt_tokens": 641,
+   "completion_tokens": 409
   },
   {
    "id": 4,
    "text": "something nice",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
+   "seconds": 0.9,
    "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "llm_calls": 1,
+   "prompt_tokens": 633,
+   "completion_tokens": 76
   },
   {
    "id": 5,
    "text": "order 10 paneer biryanis for the office",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 72.3,
+   "tools": 5,
+   "llm_calls": 8,
+   "prompt_tokens": 12841,
+   "completion_tokens": 2177
   },
   {
    "id": 6,
    "text": "order from Spice House 7, whatever they recommend",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 25.8,
+   "tools": 5,
+   "llm_calls": 8,
+   "prompt_tokens": 8525,
+   "completion_tokens": 2178
   },
   {
    "id": 7,
    "text": "a vegetarian dinner without dairy under 350",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 24.7,
+   "tools": 5,
+   "llm_calls": 7,
+   "prompt_tokens": 14845,
+   "completion_tokens": 1678
   },
   {
    "id": 8,
    "text": "chicken biryani for two",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 6.3,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 6929,
+   "completion_tokens": 723
   },
   {
    "id": 9,
    "text": "jain food, gluten free",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 14.1,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 9254,
+   "completion_tokens": 993
   },
   {
    "id": 10,
    "text": "chinese food, I am allergic to soy",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 27.2,
+   "tools": 4,
+   "llm_calls": 6,
+   "prompt_tokens": 10560,
+   "completion_tokens": 1136
   },
   {
    "id": 11,
    "text": "make it two",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
+   "seconds": 0.9,
    "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "llm_calls": 1,
+   "prompt_tokens": 635,
+   "completion_tokens": 83
   },
   {
    "id": 12,
    "text": "egg fried rice please",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 16.2,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 8482,
+   "completion_tokens": 847
   },
   {
    "id": 13,
    "text": "a dessert under 150",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 31.2,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 9601,
+   "completion_tokens": 581
   },
   {
    "id": 14,
    "text": "a vegetarian dinner without dairy under 350",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 24.8,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 8463,
+   "completion_tokens": 1044
   },
   {
    "id": 15,
    "text": "chicken biryani for two",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 50.5,
+   "tools": 6,
+   "llm_calls": 8,
+   "prompt_tokens": 12939,
+   "completion_tokens": 1831
   },
   {
    "id": 16,
    "text": "jain food, gluten free",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 6.3,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 8423,
+   "completion_tokens": 1234
   },
   {
    "id": 17,
    "text": "chinese food, I am allergic to soy",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 22.9,
+   "tools": 6,
+   "llm_calls": 9,
+   "prompt_tokens": 9502,
+   "completion_tokens": 1975
   },
   {
    "id": 18,
    "text": "make it two",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
+   "seconds": 0.7,
    "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "llm_calls": 1,
+   "prompt_tokens": 635,
+   "completion_tokens": 123
   },
   {
    "id": 19,
    "text": "egg fried rice please",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 6.8,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 6628,
+   "completion_tokens": 836
   },
   {
    "id": 20,
    "text": "a dessert under 150",
    "passed": false,
    "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
+    "Groq error 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m68y9ny6eqjt6902z67xedzf` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.gro"
    ],
    "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
-  },
-  {
-   "id": 21,
-   "text": "a vegetarian dinner without dairy under 350",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
-   "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
-  },
-  {
-   "id": 22,
-   "text": "chicken biryani for two",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
-   "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
-  },
-  {
-   "id": 23,
-   "text": "jain food, gluten free",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
-   "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
-  },
-  {
-   "id": 24,
-   "text": "chinese food, I am allergic to soy",
-   "passed": false,
-   "failures": [
-    "ConnectError: [Errno 11001] getaddrinfo failed"
-   ],
-   "violations": 0,
-   "seconds": 0.0,
-   "tools": 0,
-   "llm_calls": 0,
-   "prompt_tokens": 0,
-   "completion_tokens": 0
+   "seconds": 481.3,
+   "tools": 1,
+   "llm_calls": 1,
+   "prompt_tokens": 640,
+   "completion_tokens": 111
   }
  ]
 }

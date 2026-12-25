@@ -23,11 +23,17 @@ This creates a fresh user with that profile and returns `{"token": "..."}`.
 
 With MCP Inspector: `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, add the header, connect.
 
+## Genie web app
+
+Open the live link in a browser. Choose a diet, allergies, city and budget, then chat. The page shows the tool calls as they happen, the cart as a ticket on the side, a preview card with Yes and Not yet buttons, and the order status as it moves from placed to delivered (the page checks every 4 seconds). The final text of each reply arrives all at once; the tool-call trace streams live. A conversation is limited to 40 messages.
+
+The web app needs `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the server's environment.
+
 ## MCP tools
 
 | Tool | What it does |
 |---|---|
-| `search_restaurants` | Open restaurants and dishes that are safe for this user (diet and allergens applied). Filters: query, cuisine, max_price, min_rating, max_eta_minutes, min_spice |
+| `search_restaurants` | Open restaurants and dishes that are safe for this user (diet and allergens applied). Filters: query, cuisine, max_price, min_rating, max_eta_minutes, min_spice, veg_only |
 | `get_menu` | A restaurant's menu; `blocked` says why a dish is not allowed for this user |
 | `add_to_cart` | Sets a dish's quantity (0 removes it) |
 | `view_cart` | Shows the cart |
@@ -45,7 +51,7 @@ With MCP Inspector: `npx @modelcontextprotocol/inspector`, choose Streamable HTT
 - A dish with one of the user's allergens, or one that breaks their diet, can never be added, searched or ordered.
 - Closed restaurants, and restaurants in another city, cannot take orders.
 - `place_order` fails without a valid confirmation id. The id belongs to one user, expires after 5 minutes, works once, and fails if the cart changed after the preview.
-- Orders above ₹2,000 need a second explicit confirmation.
+- Orders above ₹2,000, or above the user's budget, need a second explicit confirmation: `place_order` refuses until `confirm_high_value` is set, and Genie only sets it after the user types "yes" a second time.
 - Restaurant descriptions are never returned by any tool, so instructions hidden in them cannot reach a model.
 - In Genie, the model is never given `place_order`. Only the app calls it, after the user types "yes".
 - Every cart and order belongs to one user and is invisible to others.
@@ -74,17 +80,36 @@ python demo.py                     # scripted test order
 
 ## Evals
 
-Not written yet. This section will report task success, constraint violations, average tool calls, latency and cost for at least 25 of the sample intents in `data/intents.json`.
+`python evals.py` plays the sample requests in `data/intents.json` end to end against a running server. A fresh test user is created for each request, the script answers any clarifying question, replies "yes" after the cart preview (twice above ₹2,000), and checks the result in code: allergens, diet, budget caps, closed restaurants, ordering without confirmation. Run it in batches with `--start`, `--limit` and `--pause` (free Groq plans are rate limited) and merge with `python evals.py --report`.
 
-## Status
+**Latest results** (model `openai/gpt-oss-20b`, 20 requests so far; raw data in `eval_results.json`):
 
-Done: commerce logic, Postgres storage, sign-up and login, MCP server, Genie agent in the terminal, deployment.
-To do: eval script, web chat with live cart.
+| Metric | Result |
+|---|---|
+| Task success | 19 / 20 |
+| Constraint violations (allergen, diet, ordering without "yes") | 0 |
+| Average tool calls per request | 3.0 |
+| Average latency per request | 42.6 s per request (excludes the pauses between requests; includes waiting on rate limits and retries) |
+| Tokens used | 162,482 |
+| Estimated cost | about $0.03 (see note) |
+
+- The one failure (#20, "a dessert under 150") was a Groq rate-limit error (429), not a wrong answer. It is counted as a failure until it is rerun.
+- Requests 21 to 40 have not been run yet.
+- Cost note: the estimate uses assumed per-token prices that I have not checked for this model, so treat it as approximate.
+- The runs were done over several sessions while I fixed the problems listed below, so earlier requests ran on slightly older code.
+
+**Failures found by the evals and what changed**
+
+1. Searches with no results returned an empty list, so the model got no feedback and kept searching until it gave up. Now the tool explains that nothing matched, repeated identical calls are refused with a hint, and the search ignores filler words such as "veg" or "spicy".
+2. When asked to "order" something, the agent listed options instead of previewing a cart. The agent's instructions now tell it to pick the best match and show a preview, and to ask a question only when the request is really vague.
+3. The model sometimes wrote tool calls with invalid JSON, or answered with nothing. The agent now asks again (up to a few times) in both cases.
+4. Slow responses and rate limits caused timeouts and 429 errors in the eval runs. Timeouts are longer, and the agent retries.
 
 ## Known limitations
 
 - Delivery ETA is prep time plus 3 minutes per km, measured in a straight line from the centre of the user's city (no user coordinates yet).
 - A restaurant counts as closed only when `is_open` is false; `open_hours` is not checked.
-- Genie currently uses a fixed test profile.
+- The web page creates a quick test user from the profile form; it has no login screen yet (sign-up and login exist as API endpoints).
+- The Genie terminal agent uses a fixed test profile.
 
 See ARCHITECTURE.md for how it fits together.

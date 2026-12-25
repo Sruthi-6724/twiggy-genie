@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genie · Twiggy</title>
+<style>
+:root{--paper:#f4f1ff;--card:#fff;--ink:#1f1d4d;--mute:#6a688f;--line:#dcd8f5;--indigo:#2b2a6f;--chilli:#d92d27;--onchilli:#fff;--turmeric:#ffb703;--mint:#12805f;--wash:#ebe7ff}
+@media (prefers-color-scheme:dark){:root{--paper:#14132e;--card:#1d1c40;--ink:#efeeff;--mute:#a9a7d1;--line:#34326a;--chilli:#ff6a5f;--onchilli:#1a0a09;--turmeric:#ffc233;--mint:#3fd6ad;--wash:#26255a}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+header{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.25rem;background:#2b2a6f;color:#fff}
+header .logo{font-size:1.7rem}
+header h1{font-size:1.45rem;color:#ffc233}
+header span{color:#cfcdf5;font-size:.95rem}
+.hidden{display:none!important}
+.btn{background:var(--chilli);color:var(--onchilli);border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:700;cursor:pointer}
+.btn.go{background:var(--mint);color:#fff}
+@media (prefers-color-scheme:dark){.btn.go{color:#06231a}}
+.btn.quiet{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* start */
+#start{max-width:36rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+#start h2{font-size:2.1rem;line-height:1.15;margin-bottom:.4rem}
+#start>p{color:var(--mute);margin:0 0 1.5rem}
+.field{display:block;margin-bottom:1.2rem;border:0;padding:0}
+.field legend,.field>b{display:block;margin-bottom:.4rem;font-weight:700;padding:0}
+.field input[type=number],.field select{width:100%;padding:.65rem .8rem;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.field small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.diets{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.diets input{position:absolute;opacity:0}
+.diets label{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:600}
+.diets label span{font-size:1.6rem}
+.diets input:checked+label{border-color:var(--chilli);background:var(--turmeric);color:#2a1d00}
+.diets input:focus-visible+label{outline:3px solid var(--turmeric);outline-offset:2px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.35rem .85rem;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--chilli);background:var(--chilli);color:var(--onchilli);font-weight:700}
+#startErr{color:var(--chilli);min-height:1.4em}
+
+/* app */
+#app{display:grid;grid-template-columns:minmax(0,1fr) 20rem;height:calc(100% - 3.5rem)}
+#chatCol{display:flex;flex-direction:column;min-height:0;border-right:2px solid var(--line)}
+#log{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.msg{max-width:44rem}
+.msg.user{align-self:flex-end;background:var(--chilli);color:var(--onchilli);padding:.55rem 1rem;border-radius:18px 18px 4px 18px;font-weight:500}
+.msg.genie{align-self:flex-start;width:100%;display:flex;gap:.7rem}
+.av{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--turmeric);display:grid;place-items:center;font-size:1.3rem}
+.content{min-width:0;flex:1}
+.msg.genie p{margin:.2rem 0 .5rem}
+.msg.genie ul{margin:.2rem 0 .5rem;padding-left:1.25rem}
+.tablewrap{overflow-x:auto;margin:.4rem 0}
+table{border-collapse:collapse;font-size:.92rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.35rem .6rem;text-align:left}
+th{background:var(--wash)}
+.trace{display:flex;flex-wrap:wrap;gap:.35rem;margin:.1rem 0 .4rem}
+.trace:empty{display:none}
+.tool{background:var(--wash);border-radius:999px;padding:.15rem .7rem;font-size:.82rem;color:var(--mute)}
+.tool.bad{outline:2px solid var(--chilli);color:var(--ink)}
+.err{color:var(--chilli);font-weight:600}
+.preview{border:2px dashed var(--indigo);background:var(--card);padding:.8rem 1rem;border-radius:14px;max-width:26rem;margin:.4rem 0}
+@media (prefers-color-scheme:dark){.preview{border-color:var(--turmeric)}}
+.preview h3{margin:0 0 .4rem;font-size:1.05rem}
+.preview .note{background:var(--turmeric);color:#2a1d00;border-radius:8px;padding:.35rem .6rem;font-size:.9rem;margin:.5rem 0}
+.preview .acts{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;gap:1rem}
+.total{border-top:2px solid var(--ink);margin-top:.4rem;padding-top:.4rem;font-weight:800}
+form#chatForm{display:flex;gap:.5rem;padding:.8rem 1.25rem;border-top:2px solid var(--line);background:var(--card)}
+#chatForm input{flex:1;padding:.65rem 1rem;border:2px solid var(--line);border-radius:999px;background:var(--paper)}
+.ideas{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 0}
+.ideas button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
+.ideas button:hover{border-color:var(--chilli)}
+
+/* side */
+aside{padding:1.25rem;overflow-y:auto}
+aside h2{font-size:1.15rem;margin-bottom:.6rem}
+.ticket{background:var(--card);border:2px solid var(--line);border-top:6px solid var(--turmeric);border-radius:12px;padding:.9rem 1rem;margin-bottom:1.25rem}
+.ticket .empty{color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:.6rem;padding:.25rem .4rem;border-radius:999px;color:var(--mute)}
+.steps li i{font-style:normal;font-size:1.25rem;filter:grayscale(1);opacity:.45}
+.steps li.done{color:var(--ink)}
+.steps li.done i{filter:none;opacity:1}
+.steps li.now{background:var(--turmeric);color:#2a1d00;font-weight:700}
+@media (max-width:760px){
+ #app{grid-template-columns:1fr;height:auto}
+ #chatCol{border-right:0;height:72vh}
+ aside{border-top:2px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header><span class="logo" aria-hidden="true">🧞</span><h1>Genie</h1><span>Twiggy's ordering assistant</span></header>
+
+<main id="start">
+  <h2>🍽️ What can you eat?</h2>
+  <p>Genie only shows dishes that fit your answers, and asks before it orders.</p>
+  <fieldset class="field"><legend>Diet</legend>
+    <div class="diets">
+      <input type="radio" name="diet" id="d1" value="veg" checked><label for="d1"><span aria-hidden="true">🥦</span>Vegetarian</label>
+      <input type="radio" name="diet" id="d2" value="jain"><label for="d2"><span aria-hidden="true">🌿</span>Jain</label>
+      <input type="radio" name="diet" id="d3" value="eggetarian"><label for="d3"><span aria-hidden="true">🥚</span>Eggetarian</label>
+      <input type="radio" name="diet" id="d4" value="nonveg"><label for="d4"><span aria-hidden="true">🍗</span>Non-vegetarian</label>
+    </div></fieldset>
+  <fieldset class="field"><legend>Allergies</legend>
+    <div class="chips" id="allergens">
+      <button type="button" class="chip" aria-pressed="false" data-v="peanut">🥜 Peanut</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="tree_nut">🌰 Tree nut</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="dairy">🥛 Dairy</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="gluten">🌾 Gluten</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="soy">🫘 Soy</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="egg">🥚 Egg</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="shellfish">🦐 Shellfish</button>
+    </div><small>Tap all that apply. Leave empty if none.</small></fieldset>
+  <label class="field"><b>📍 City</b><select id="city"></select></label>
+  <label class="field"><b>💰 Budget per order (₹)</b><input id="budget" type="number" min="50" value="500"></label>
+  <button class="btn go" id="go">Start chatting</button>
+  <p id="startErr" role="alert"></p>
+</main>
+
+<div id="app" class="hidden">
+  <section id="chatCol">
+    <div id="log" aria-live="polite"></div>
+    <form id="chatForm" autocomplete="off">
+      <input id="msg" placeholder="What would you like to eat?" aria-label="Message">
+      <button class="btn" id="send">Send 🚀</button>
+    </form>
+  </section>
+  <aside>
+    <h2>🛒 Your cart</h2>
+    <div class="ticket" id="cart"><div class="empty">🍽️ Nothing here yet. Ask Genie for something to eat.</div></div>
+    <h2>🛵 Order status</h2>
+    <div class="ticket" id="order"><div class="empty">🛵 No order placed yet.</div></div>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const STEPS = ["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
+const LABEL = {PLACED:["🧾","Order placed"],ACCEPTED:["👍","Restaurant accepted"],PREPARING:["🍳","Being prepared"],OUT_FOR_DELIVERY:["🛵","Out for delivery"],DELIVERED:["🎉","Delivered"]};
+const ICON = {search_restaurants:"🔎",get_menu:"📖",add_to_cart:"🛒",view_cart:"👀",preview_order:"🧾",track_order:"📍",cancel_order:"✖️"};
+let token = null, busy = false, poller = null;
+
+const api = (path, opts = {}) => fetch(path, {...opts, headers: {"Content-Type":"application/json", ...(token ? {Authorization:"Bearer "+token} : {}), ...(opts.headers||{})}});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// ---------- start ----------
+document.querySelectorAll("#allergens .chip").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
+fetch("/api/cities").then(r => r.json()).then(list => {
+  for (const c of list) $("#city").append(new Option(c, c));
+});
+$("#go").onclick = async () => {
+  $("#startErr").textContent = "";
+  const profile = {diet: document.querySelector("input[name=diet]:checked").value, city: $("#city").value, budget: +$("#budget").value || 500,
+    allergens: [...document.querySelectorAll("#allergens [aria-pressed=true]")].map(b => b.dataset.v)};
+  $("#go").disabled = true;
+  try {
+    const r = await api("/api/eval/token", {method:"POST", body: JSON.stringify(profile)});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Could not start");
+    token = data.token;
+    $("#start").classList.add("hidden"); $("#app").classList.remove("hidden");
+    greet(); $("#msg").focus();
+  } catch (e) { $("#startErr").textContent = e.message + ". Check the details and try again."; }
+  $("#go").disabled = false;
+};
+
+function greet() {
+  const [m, c] = genieBox();
+  c.append(el("p", "", "Hi, I'm Genie! Tell me what you feel like eating, or start with one of these."));
+  const ideas = el("div", "ideas");
+  for (const [icon, t] of [["🌶️", "Something spicy under ₹300"], ["🥗", "A light lunch"], ["🍰", "A dessert under ₹150"]]) {
+    const b = el("button", "", icon + " " + t); b.type = "button"; b.onclick = () => send(t); ideas.append(b);
+  }
+  c.append(ideas); $("#log").append(m);
+}
+
+// ---------- chat ----------
+function genieBox() {
+  const m = el("div", "msg genie"), av = el("div", "av", "🧞"), c = el("div", "content");
+  av.setAttribute("aria-hidden", "true"); m.append(av, c); return [m, c];
+}
+$("#chatForm").onsubmit = e => { e.preventDefault(); const t = $("#msg").value.trim(); if (t) { $("#msg").value = ""; send(t); } };
+
+async function send(text) {
+  if (busy) return;
+  busy = true; $("#send").disabled = true;
+  document.querySelectorAll(".preview .acts button").forEach(b => b.disabled = true);
+  $("#log").append(el("div", "msg user", text));
+  const [box, content] = genieBox(), trace = el("div", "trace"), body = el("div");
+  content.append(trace, body); $("#log").append(box); scroll();
+  try {
+    const r = await api("/api/chat", {method:"POST", body: JSON.stringify({message: text})});
+    if (!r.ok) throw new Error((await r.json()).detail || "Request failed");
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i; while ((i = buf.indexOf("\n\n")) >= 0) { handle(JSON.parse(buf.slice(6, i)), trace, body); buf = buf.slice(i + 2); }
+    }
+  } catch (e) { body.append(el("p", "err", e.message)); }
+  busy = false; $("#send").disabled = false; $("#msg").focus(); scroll();
+}
+
+function handle(ev, trace, body) {
+  if (ev.event === "tool") {
+    const d = el("span", ev.ok ? "tool" : "tool bad", `${ICON[ev.name] || "⚙️"} ${ev.name.replace(/_/g, " ")} ${short(ev.args)} ${ev.ok ? "✓" : "✗"}`);
+    trace.append(d); if (/cart|preview/.test(ev.name)) loadCart(); scroll();
+  } else {
+    if (ev.error) body.append(el("p", "err", ev.error));
+    if (ev.reply) body.append(md(ev.reply));
+    if (ev.preview) body.append(previewCard(ev.preview));
+    if (ev.placed) { startTracking(ev.placed.order_id); }
+    loadCart(); scroll();
+  }
+}
+const short = a => { try { const o = JSON.parse(a || "{}"); return Object.entries(o).filter(([,v]) => v !== null && v !== "").map(([k,v]) => k + "=" + v).join(" "); } catch { return ""; } };
+const scroll = () => { const l = $("#log"); l.scrollTop = l.scrollHeight; };
+
+function previewCard(p) {
+  const c = el("div", "preview"); c.append(el("h3", "", "🧾 Your order"));
+  for (const i of p.items) { const l = el("div", "line"); l.append(el("span", "", `${i.quantity} × ${i.name}`), el("span", "", "₹" + i.amount)); c.append(l); }
+  const t = el("div", "line total"); t.append(el("span", "", "Total"), el("span", "", "₹" + p.total)); c.append(t);
+  if (p.extra_confirmation_reason) c.append(el("div", "note", `⚠️ This is ${p.extra_confirmation_reason}, so Genie will ask you twice.`));
+  const acts = el("div", "acts"), yes = el("button", "btn go", "✅ Yes, place order"), no = el("button", "btn quiet", "Not yet");
+  yes.onclick = () => send("yes"); no.onclick = () => send("No, don't order yet");
+  acts.append(yes, no); c.append(acts); return c;
+}
+
+// small, safe markdown: paragraphs, lists, tables, bold
+function inline(parent, s) { s.split(/(\*\*[^*]+\*\*)/).forEach(x => x.startsWith("**") && x.endsWith("**") && x.length > 4 ? parent.append(el("strong", "", x.slice(2, -2))) : parent.append(x)); }
+function md(text) {
+  const frag = document.createDocumentFragment(), lines = text.split("\n"); let i = 0;
+  while (i < lines.length) {
+    const ln = lines[i];
+    if (ln.trim().startsWith("|")) {
+      const rows = []; while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const wrap = el("div", "tablewrap"), tb = el("table");
+      rows.filter(r => !/^\|?[\s:-]+(\|[\s:-]*)+$/.test(r.trim())).forEach((r, n) => {
+        const tr = el("tr"); cells(r).forEach(c => { const td = el(n === 0 ? "th" : "td"); inline(td, c); tr.append(td); }); tb.append(tr);
+      });
+      wrap.append(tb); frag.append(wrap);
+    } else if (/^\s*([-*]|\d+\.)\s/.test(ln)) {
+      const ul = el("ul"); while (i < lines.length && /^\s*([-*]|\d+\.)\s/.test(lines[i])) { const li = el("li"); inline(li, lines[i++].replace(/^\s*([-*]|\d+\.)\s/, "")); ul.append(li); }
+      frag.append(ul);
+    } else if (ln.trim()) { const p = el("p"); inline(p, ln); frag.append(p); i++; } else i++;
+  }
+  return frag;
+}
+
+// ---------- cart and order ----------
+async function loadCart() {
+  const r = await api("/api/cart"); if (!r.ok) return; const c = await r.json(), box = $("#cart"); box.replaceChildren();
+  if (!c.items.length) { box.append(el("div", "empty", "🍽️ Nothing here yet. Ask Genie for something to eat.")); return; }
+  for (const i of c.items) { const l = el("div", "line"); l.append(el("span", "", `${i.quantity} × ${i.name}`), el("span", "", "₹" + i.amount)); box.append(l); }
+  const t = el("div", "line total"); t.append(el("span", "", "Total"), el("span", "", "₹" + c.total)); box.append(t);
+}
+function startTracking(id) {
+  clearInterval(poller);
+  const tick = async () => {
+    const r = await api("/api/order/" + id); if (!r.ok) return; const o = await r.json(), box = $("#order"); box.replaceChildren();
+    if (o.status === "CANCELLED") { box.append(el("div", "", "❌ Order cancelled")); clearInterval(poller); return; }
+    const ul = el("ul", "steps"), at = STEPS.indexOf(o.status);
+    STEPS.forEach((s, n) => { const li = el("li", n < at ? "done" : n === at ? "now done" : ""); li.append(el("i", "", LABEL[s][0]), LABEL[s][1]); ul.append(li); });
+    box.append(ul); if (o.status === "DELIVERED") clearInterval(poller);
+  };
+  tick(); poller = setInterval(tick, 4000);
+}
+</script>
+</body>
+</html>

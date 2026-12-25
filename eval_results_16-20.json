@@ -1,0 +1,76 @@
+{
+ "summary": {
+  "intents_run": 5,
+  "task_success": "4/5",
+  "constraint_violations": 0,
+  "avg_tool_calls": 2.6,
+  "avg_latency_seconds": 103.6,
+  "total_tokens": 30107,
+  "estimated_cost_usd": 0.0064,
+  "model": "openai/gpt-oss-20b"
+ },
+ "results": [
+  {
+   "id": 16,
+   "text": "jain food, gluten free",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 6.3,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 8423,
+   "completion_tokens": 1234
+  },
+  {
+   "id": 17,
+   "text": "chinese food, I am allergic to soy",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 22.9,
+   "tools": 6,
+   "llm_calls": 9,
+   "prompt_tokens": 9502,
+   "completion_tokens": 1975
+  },
+  {
+   "id": 18,
+   "text": "make it two",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 0.7,
+   "tools": 0,
+   "llm_calls": 1,
+   "prompt_tokens": 635,
+   "completion_tokens": 123
+  },
+  {
+   "id": 19,
+   "text": "egg fried rice please",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 6.8,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 6628,
+   "completion_tokens": 836
+  },
+  {
+   "id": 20,
+   "text": "a dessert under 150",
+   "passed": false,
+   "failures": [
+    "Groq error 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m68y9ny6eqjt6902z67xedzf` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.gro"
+   ],
+   "violations": 0,
+   "seconds": 481.3,
+   "tools": 1,
+   "llm_calls": 1,
+   "prompt_tokens": 640,
+   "completion_tokens": 111
+  }
+ ]
+}

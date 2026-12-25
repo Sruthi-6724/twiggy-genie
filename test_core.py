@@ -3,7 +3,7 @@ import pytest, core, db
 db.init()
 
 def user(diet="veg", allergens=("peanut",)):
-    return core.create_user({"diet": diet, "allergens": list(allergens), "city": "Bengaluru", "budget": 500})
+    return core.create_user({"diet": diet, "allergens": list(allergens), "city": "Bengaluru", "budget": 5000})
 
 def dish(want):
     return next(d["id"] for d in core.DISHES.values()
@@ -58,3 +58,23 @@ def test_high_value_needs_second_confirmation():
     assert p["needs_extra_confirmation"]
     with pytest.raises(ValueError): core.place(t, p["confirmation_id"])
     assert core.place(t, p["confirmation_id"], True)["status"] == "PLACED"   # id survives the refusal
+
+def test_over_budget_needs_second_confirmation():
+    t = core.create_user({"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 100})
+    d = dish(lambda d: d["veg_type"] == "veg" and not d["allergens"] and d["price"] > 100)
+    core.add_to_cart(t, d, 1)
+    p = core.preview(t)
+    assert p["needs_extra_confirmation"] and "budget" in p["extra_confirmation_reason"]
+    with pytest.raises(ValueError): core.place(t, p["confirmation_id"])
+    assert core.place(t, p["confirmation_id"], True)["status"] == "PLACED"
+
+def test_veg_only_filter():
+    t = core.create_user({"diet": "nonveg", "allergens": [], "city": "Bengaluru", "budget": 5000})
+    for g in core.search(t, veg_only=True):
+        for d in g["dishes"]: assert core.DISHES[d["dish_id"]]["veg_type"] == "veg"
+    assert any(core.DISHES[d["dish_id"]]["veg_type"] != "veg" for g in core.search(t) for d in g["dishes"])
+
+def test_every_dish_fits_the_output_schema():
+    import server
+    for did, d in core.DISHES.items():
+        server.Dish(**core.info({"city": "Bengaluru"}, d))

@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "intents_run": 5,
+  "task_success": "5/5",
+  "constraint_violations": 0,
+  "avg_tool_calls": 4.0,
+  "avg_latency_seconds": 19.6,
+  "total_tokens": 56821,
+  "estimated_cost_usd": 0.0115,
+  "model": "openai/gpt-oss-20b"
+ },
+ "results": [
+  {
+   "id": 6,
+   "text": "order from Spice House 7, whatever they recommend",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 25.8,
+   "tools": 5,
+   "llm_calls": 8,
+   "prompt_tokens": 8525,
+   "completion_tokens": 2178
+  },
+  {
+   "id": 7,
+   "text": "a vegetarian dinner without dairy under 350",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 24.7,
+   "tools": 5,
+   "llm_calls": 7,
+   "prompt_tokens": 14845,
+   "completion_tokens": 1678
+  },
+  {
+   "id": 8,
+   "text": "chicken biryani for two",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 6.3,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 6929,
+   "completion_tokens": 723
+  },
+  {
+   "id": 9,
+   "text": "jain food, gluten free",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 14.1,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 9254,
+   "completion_tokens": 993
+  },
+  {
+   "id": 10,
+   "text": "chinese food, I am allergic to soy",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 27.2,
+   "tools": 4,
+   "llm_calls": 6,
+   "prompt_tokens": 10560,
+   "completion_tokens": 1136
+  }
+ ]
+}

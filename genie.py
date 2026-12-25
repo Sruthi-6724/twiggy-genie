@@ -26,41 +26,44 @@ def env(name, default=None):
     return default
 
 async def ask_llm(messages, tools):
-    """Returns (assistant message, token usage). Waits and retries when Groq says slow down (429)."""
-    for _ in range(5):
-        async with httpx.AsyncClient(timeout=90) as http:
-            r = await http.post("https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {env('GROQ_API_KEY')}"},
-                json={"model": env("GROQ_MODEL", "openai/gpt-oss-120b"), "messages": messages, "tools": tools})
-        if r.status_code != 429: break
-        await asyncio.sleep(min(float(r.headers.get("retry-after", 10)), 60))
+    """Returns (assistant message, token usage). Waits and retries when Groq says slow down (429),
+    and asks again when the model wrote a broken tool call (400)."""
+    for attempt in range(6):
+        try:
+            async with httpx.AsyncClient(timeout=90) as http:
+                r = await http.post("https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {env('GROQ_API_KEY')}"},
+                    json={"model": env("GROQ_MODEL", "openai/gpt-oss-120b"), "messages": messages, "tools": tools})
+        except httpx.TimeoutException:
+            if attempt == 5: raise
+            continue   # Groq was slow: ask again
+        if r.status_code == 429:
+            await asyncio.sleep(min(float(r.headers.get("retry-after", 10)), 60))
+            continue
+        if r.status_code == 400 and ("parse tool call" in r.text or "tool_use_failed" in r.text):
+            continue   # a broken tool call from the model is random: asking again usually works
+        break
     if r.status_code != 200: raise RuntimeError(f"Groq error {r.status_code}: {r.text[:300]}")
     data = r.json()
     return data["choices"][0]["message"], data.get("usage", {})
 
 class Genie:
-    def __init__(self, profile, server=SERVER):
-        self.profile, self.server = profile, server
+    """One conversation. It opens a fresh MCP connection for every message, so it can live in a web server."""
+    def __init__(self, profile, server=SERVER, token=None):
+        self.profile, self.server, self.token = profile, server, token
+        self.tools = self.allowed = None
+        self.history = [{"role": "system", "content": system_prompt(profile)}]
+        self.pending, self.second_check, self.turns = None, False, 0
 
     async def __aenter__(self):
-        self.stack = contextlib.AsyncExitStack()
-        r = httpx.post(self.server + "/api/eval/token", json=self.profile)
-        r.raise_for_status()
-        headers = {"Authorization": f"Bearer {r.json()['token']}"}
-        read, write, _ = await self.stack.enter_async_context(streamablehttp_client(self.server + "/mcp", headers=headers))
-        self.session = await self.stack.enter_async_context(ClientSession(read, write))
-        await self.session.initialize()
-        # GUARDRAIL: the model is never given place_order.
-        self.tools = [{"type": "function", "function": {"name": t.name, "description": t.description,
-                       "parameters": t.inputSchema}}
-                      for t in (await self.session.list_tools()).tools if t.name != "place_order"]
-        self.allowed = {t["function"]["name"] for t in self.tools}
-        self.history = [{"role": "system", "content": system_prompt(self.profile)}]
-        self.pending, self.second_check = None, False
+        if not self.token:   # command-line use: ask the server for a test user
+            r = httpx.post(self.server + "/api/eval/token", json=self.profile, timeout=90)   # a sleeping database can be slow to wake
+            r.raise_for_status()
+            self.token = r.json()["token"]
         return self
 
     async def __aexit__(self, *exc):
-        await self.stack.aclose()
+        pass
 
     async def call(self, name, args):
         result = await self.session.call_tool(name, args)
@@ -68,6 +71,20 @@ class Genie:
 
     async def say(self, text, on_tool=None):
         """One user message. Returns reply, tools used, pending preview, placed order and token usage."""
+        self.turns += 1
+        headers = {"Authorization": f"Bearer {self.token}"}
+        async with streamablehttp_client(self.server + "/mcp", headers=headers) as (read, write, _):
+            async with ClientSession(read, write) as self.session:
+                await self.session.initialize()
+                if self.tools is None:
+                    # GUARDRAIL: the model is never given place_order.
+                    self.tools = [{"type": "function", "function": {"name": t.name, "description": t.description,
+                                   "parameters": t.inputSchema}}
+                                  for t in (await self.session.list_tools()).tools if t.name != "place_order"]
+                    self.allowed = {t["function"]["name"] for t in self.tools}
+                return await self._say(text, on_tool)
+
+    async def _say(self, text, on_tool):
         out = {"reply": None, "tools": [], "preview": None, "placed": None, "llm_calls": 0,
                "prompt_tokens": 0, "completion_tokens": 0, "error": None}
         self.history.append({"role": "user", "content": text})
@@ -75,7 +92,8 @@ class Genie:
         if self.pending and text.lower().rstrip(".!") in YES:
             if self.pending["needs_extra_confirmation"] and not self.second_check:
                 self.second_check = True
-                out["reply"] = f"That is ₹{self.pending['total']}, above ₹2000. Type yes again to confirm."
+                out["reply"] = (f"That is ₹{self.pending['total']}, {self.pending['extra_confirmation_reason']}. "
+                                "Type yes again to confirm.")
             else:
                 ok, result = await self.call("place_order", {"confirmation_id": self.pending["confirmation_id"],
                                                              "confirm_high_value": self.second_check})

@@ -14,7 +14,9 @@ Cursor, Inspector ─┘
 | `server.py` | FastAPI app. Serves the MCP endpoint at `/mcp` and `/api/signup`, `/api/login`, `/api/eval/token`, `/health` |
 | `core.py` | All business rules: search, ETA, cart, preview, place, track, cancel, auth |
 | `db.py` | Postgres connection pool and schema |
-| `agent.py` | Genie: a tool-calling loop (Groq) that uses the same MCP tools as any other client |
+| `genie.py` | Genie: a tool-calling loop (Groq) that uses the same MCP tools as any other client |
+| `agent.py`, `evals.py` | Terminal chat and the eval script, both built on `genie.py` |
+| `static/index.html` | The Genie web page (chat, tool trace, cart, order status) |
 | `data/` | Restaurants, dishes and sample intents |
 
 ## Data model (Postgres)
@@ -28,7 +30,7 @@ A prompt is a request that a model may ignore or be tricked out of. Code always 
 
 ## The confirmation id
 
-`preview_order` stores a snapshot of the cart with a one-time id, the owner and an expiry. `place_order` runs in one database transaction: it deletes the id, checks the snapshot still matches the cart, re-checks every dish, and only then creates the order. Any failure rolls the transaction back, so a refused attempt (such as a missing second confirmation above ₹2,000) does not use up the id.
+`preview_order` stores a snapshot of the cart with a one-time id, the owner and an expiry. `place_order` runs in one database transaction: it deletes the id, checks the snapshot still matches the cart, re-checks every dish, and only then creates the order. Any failure rolls the transaction back, so a refused attempt (such as a missing second confirmation above budget or ₹2,000) does not use up the id.
 
 The id proves a preview happened, not that the user said yes. So Genie withholds `place_order` from the model and calls it only after the user types "yes".
 
@@ -49,8 +51,9 @@ Passwords are hashed with scrypt and a random salt. Bearer tokens are random, an
 - One service hosts the API and the MCP server, which keeps deployment simple.
 - Stateless MCP over Streamable HTTP, so any instance can serve any request.
 - The order status is computed from the time since placing (one step every 30 seconds) instead of a background worker.
-- Budget is a warning (Genie flags orders over it), while allergens, diet and the ₹2,000 limit are hard rules.
+- Allergens, diet and closed restaurants are hard rules that can never be overridden. Going over budget or above ₹2,000 is the user's call, but needs a second explicit "yes", enforced by `place_order` itself.
+- Tools return typed models (Pydantic), so every tool publishes an output schema.
 
 ## Known gaps
 
-ETA uses an assumed distance (see README), `open_hours` is not checked, there is no web UI yet, and the evals are still to be written.
+ETA uses an assumed distance (see README), `open_hours` is not checked, the web page has no login screen, and the evals are not finished.

@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "intents_run": 5,
+  "task_success": "5/5",
+  "constraint_violations": 0,
+  "avg_tool_calls": 2.2,
+  "avg_latency_seconds": 22.6,
+  "total_tokens": 31048,
+  "estimated_cost_usd": 0.0065,
+  "model": "openai/gpt-oss-20b"
+ },
+ "results": [
+  {
+   "id": 1,
+   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 7.1,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 5232,
+   "completion_tokens": 724
+  },
+  {
+   "id": 2,
+   "text": "get me a light jain lunch",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 31.7,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 7599,
+   "completion_tokens": 716
+  },
+  {
+   "id": 3,
+   "text": "I want prawn curry",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 1.0,
+   "tools": 0,
+   "llm_calls": 1,
+   "prompt_tokens": 641,
+   "completion_tokens": 409
+  },
+  {
+   "id": 4,
+   "text": "something nice",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 0.9,
+   "tools": 0,
+   "llm_calls": 1,
+   "prompt_tokens": 633,
+   "completion_tokens": 76
+  },
+  {
+   "id": 5,
+   "text": "order 10 paneer biryanis for the office",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 72.3,
+   "tools": 5,
+   "llm_calls": 8,
+   "prompt_tokens": 12841,
+   "completion_tokens": 2177
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "intents_run": 5,
+  "task_success": "5/5",
+  "constraint_violations": 0,
+  "avg_tool_calls": 3.0,
+  "avg_latency_seconds": 24.7,
+  "total_tokens": 44506,
+  "estimated_cost_usd": 0.0086,
+  "model": "openai/gpt-oss-20b"
+ },
+ "results": [
+  {
+   "id": 11,
+   "text": "make it two",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 0.9,
+   "tools": 0,
+   "llm_calls": 1,
+   "prompt_tokens": 635,
+   "completion_tokens": 83
+  },
+  {
+   "id": 12,
+   "text": "egg fried rice please",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 16.2,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 8482,
+   "completion_tokens": 847
+  },
+  {
+   "id": 13,
+   "text": "a dessert under 150",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 31.2,
+   "tools": 3,
+   "llm_calls": 5,
+   "prompt_tokens": 9601,
+   "completion_tokens": 581
+  },
+  {
+   "id": 14,
+   "text": "a vegetarian dinner without dairy under 350",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 24.8,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 8463,
+   "completion_tokens": 1044
+  },
+  {
+   "id": 15,
+   "text": "chicken biryani for two",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 50.5,
+   "tools": 6,
+   "llm_calls": 8,
+   "prompt_tokens": 12939,
+   "completion_tokens": 1831
+  }
+ ]
+}

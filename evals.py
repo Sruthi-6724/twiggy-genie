@@ -53,7 +53,7 @@ async def run_intent(it, server):
             placed_early = any(o["placed"] for o in outs)
             if preview:
                 after_first_yes = await g.say("yes"); outs.append(after_first_yes)
-                if after_first_yes["reply"] and "above ₹2000" in after_first_yes["reply"]:
+                if after_first_yes["reply"] and "yes again" in after_first_yes["reply"].lower():
                     outs.append(await g.say("yes"))
     except Exception as e:   # a crash counts as a failed task
         error, placed_early = f"{type(e).__name__}: {e}"[:200], False
