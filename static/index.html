@@ -171,10 +171,16 @@ $("#go").onclick = async () => {
 };
 
 function greet() {
+  const hr = new Date().getHours();
+  const slot = hr >= 5 && hr < 11 ? ["☀️", "Good morning", [["🥞", "A South Indian breakfast under ₹200"], ["🍵", "Something light and hot"]]]
+    : hr >= 11 && hr < 16 ? ["🌤️", "Good afternoon", [["🥗", "A light lunch"], ["🍛", "Biryani for lunch"]]]
+    : hr >= 16 && hr < 19 ? ["🌇", "Good evening", [["🌶️", "A street food snack under ₹150"], ["🍰", "A dessert under ₹150"]]]
+    : hr >= 19 && hr < 24 ? ["🌙", "Good evening", [["🍽️", "A filling dinner under ₹400"], ["🌶️", "Something spicy under ₹300"]]]
+    : ["🌃", "Up late", [["🍜", "A late night snack under ₹200"], ["🍰", "A dessert under ₹150"]]];
   const [m, c] = genieBox();
-  c.append(el("p", "", "Hi, I'm Genie! Tell me what you feel like eating, or start with one of these."));
+  c.append(el("p", "", `${slot[0]} ${slot[1]}! I'm Genie. Tell me what you feel like eating, or try one of these.`));
   const ideas = el("div", "ideas");
-  for (const [icon, t] of [["🌶️", "Something spicy under ₹300"], ["🥗", "A light lunch"], ["🍰", "A dessert under ₹150"]]) {
+  for (const [icon, t] of [...slot[2], ["🗣️", "Kuch spicy chahiye, 300 ke andar"]]) {
     const b = el("button", "", icon + " " + t); b.type = "button"; b.onclick = () => send(t); ideas.append(b);
   }
   c.append(ideas); $("#log").append(m);

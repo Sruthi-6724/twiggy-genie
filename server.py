@@ -45,14 +45,14 @@ class Order(BaseModel):
 def search_restaurants(ctx: Context, query: str | None = None, cuisine: str | None = None,
                        max_price: int | None = None, min_rating: float | None = None,
                        max_eta_minutes: int | None = None, min_spice: int | None = None,
-                       veg_only: bool | None = None) -> SearchResult:
+                       veg_only: bool | None = None, max_spice: int | None = None) -> SearchResult:
     """Find open restaurants and dishes that are safe for this user. Diet and allergens are
     already applied. query is ONLY part of a dish or restaurant name (e.g. 'biryani'), else omit it.
     cuisine is one of: South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Seafood,
-    Desserts, else omit it. For 'spicy' use min_spice=3. veg_only=true hides egg and meat dishes.
+    Desserts, else omit it. For 'spicy' use min_spice=3; for 'mild' or 'less spicy' use max_spice (0 to 5). veg_only=true hides egg and meat dishes.
     An empty list means nothing matches: do not repeat the same search."""
     found = core.search(who(ctx), query, cuisine, max_price, min_rating or 0, max_eta_minutes,
-                        min_spice or 0, bool(veg_only))
+                        min_spice or 0, bool(veg_only), max_spice)
     note = None if found else ("No matches. Remove a filter (price, spice, cuisine, query) or ask the "
                                "user one short question. Do not repeat the same search.")
     return SearchResult(restaurants=found, note=note)

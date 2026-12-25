@@ -90,7 +90,7 @@ def info(user, d):
 
 FILLER = {"veg", "vegetarian", "vegan", "jain", "nonveg", "non-veg", "spicy", "food", "dish", "indian", "no", "peanut", "peanuts"}
 
-def search(token, query=None, cuisine=None, max_price=None, min_rating=0, max_eta=None, min_spice=0, veg_only=False):
+def search(token, query=None, cuisine=None, max_price=None, min_rating=0, max_eta=None, min_spice=0, veg_only=False, max_spice=None):
     user, found = me(token), {}
     # Models often send words like "veg spicy" or cuisine "Indian": ignore what we can't match.
     query = " ".join(w for w in (query or "").lower().split() if w not in FILLER)
@@ -103,6 +103,7 @@ def search(token, query=None, cuisine=None, max_price=None, min_rating=0, max_et
                 or (cuisine and cuisine.lower() != r["cuisine"].lower())
                 or r["rating"] < min_rating or d["spice_level"] < min_spice
                 or (veg_only and d["veg_type"] != "veg")
+                or (max_spice is not None and d["spice_level"] > max_spice)
                 or (max_price is not None and d["price"] > max_price)
                 or (max_eta is not None and eta(user, d) > max_eta)):
             continue

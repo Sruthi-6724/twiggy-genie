@@ -78,3 +78,10 @@ def test_every_dish_fits_the_output_schema():
     import server
     for did, d in core.DISHES.items():
         server.Dish(**core.info({"city": "Bengaluru"}, d))
+
+def test_max_spice_filter():
+    t = user()
+    found = core.search(t, max_spice=1)
+    assert found
+    for g in found:
+        for d in g["dishes"]: assert d["spice_level"] <= 1
