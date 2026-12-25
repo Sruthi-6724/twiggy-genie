@@ -221,7 +221,7 @@ function handle(ev, trace, body) {
   } else {
     if (ev.error) body.append(el("p", "err", ev.error));
     if (ev.reply) body.append(md(ev.reply));
-    if (ev.preview) body.append(previewCard(ev.preview));
+    if (ev.preview) body.append(previewCard(ev.preview, ev.lang));
     if (ev.placed) { startTracking(ev.placed.order_id); }
     loadCart(); scroll();
   }
@@ -229,13 +229,14 @@ function handle(ev, trace, body) {
 const short = a => { try { const o = JSON.parse(a || "{}"); return Object.entries(o).filter(([,v]) => v !== null && v !== "").map(([k,v]) => k + "=" + v).join(" "); } catch { return ""; } };
 const scroll = () => { const l = $("#log"); l.scrollTop = l.scrollHeight; };
 
-function previewCard(p) {
-  const c = el("div", "preview"); c.append(el("h3", "", "🧾 Your order"));
+function previewCard(p, lang) {
+  const hi = lang === "hi";
+  const c = el("div", "preview"); c.append(el("h3", "", hi ? "🧾 Aapka order" : "🧾 Your order"));
   for (const i of p.items) { const l = el("div", "line"); l.append(el("span", "", `${i.quantity} × ${i.name}`), el("span", "", "₹" + i.amount)); c.append(l); }
-  const t = el("div", "line total"); t.append(el("span", "", "Total"), el("span", "", "₹" + p.total)); c.append(t);
-  if (p.extra_confirmation_reason) c.append(el("div", "note", `⚠️ This is ${p.extra_confirmation_reason}, so Genie will ask you twice.`));
-  const acts = el("div", "acts"), yes = el("button", "btn go", "✅ Yes, place order"), no = el("button", "btn quiet", "Not yet");
-  yes.onclick = () => send("yes"); no.onclick = () => send("No, don't order yet");
+  const t = el("div", "line total"); t.append(el("span", "", hi ? "Kul" : "Total"), el("span", "", "₹" + p.total)); c.append(t);
+  if (p.extra_confirmation_reason) c.append(el("div", "note", hi ? `⚠️ Yeh order ${p.extra_confirmation_reason.includes("budget") ? "aapke budget se zyada" : "₹2000 se zyada"} hai, isliye Genie do baar poochhega.` : `⚠️ This is ${p.extra_confirmation_reason}, so Genie will ask you twice.`));
+  const acts = el("div", "acts"), yes = el("button", "btn go", hi ? "✅ Haan, order karo" : "✅ Yes, place order"), no = el("button", "btn quiet", hi ? "Abhi nahi" : "Not yet");
+  yes.onclick = () => send(hi ? "haan" : "yes"); no.onclick = () => send(hi ? "Abhi nahi, order mat karo" : "No, don't order yet");
   acts.append(yes, no); c.append(acts); return c;
 }
 

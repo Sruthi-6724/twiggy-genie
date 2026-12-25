@@ -172,7 +172,7 @@ async def chat(request: Request, body: dict):
             if genie.turns >= MAX_TURNS: raise RuntimeError("Message limit reached. Start a new session.")
             out = await genie.say(text, on_tool)
             queue.put_nowait({"event": "done", "reply": out["reply"], "preview": out["preview"],
-                              "placed": out["placed"], "error": out["error"]})
+                              "placed": out["placed"], "error": out["error"], "lang": out["lang"]})
         except Exception as e:
             queue.put_nowait({"event": "done", "reply": None, "preview": None, "placed": None, "error": str(e)[:300]})
 

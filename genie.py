@@ -6,7 +6,20 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 SERVER = os.getenv("TWIGGY_SERVER", "http://127.0.0.1:8000")
-YES = {"yes", "y", "yes please", "haan"}
+YES = {"yes", "y", "yes please", "haan", "ha", "han", "haan ji"}
+
+# Common Hinglish (Hindi in English letters) words; one of them is enough to switch Genie to Hinglish.
+HINGLISH = {"chahiye", "chahie", "chahta", "chahti", "mujhe", "mereko", "kuch", "koi", "nahi", "nahin", "haan",
+            "hain", "kya", "kaisa", "kitna", "kitne", "aur", "bhi", "mat", "karo", "kardo", "dena", "lao", "bhejo",
+            "accha", "achha", "theek", "thik", "zyada", "kam", "teekha", "mirchi", "andar", "wala", "wali", "liye",
+            "khana", "bhookh", "sasta", "mahanga", "dikhao", "batao", "chalega", "abhi", "dobara", "bana"}
+HINGLISH_RULE = {"role": "system", "content": (
+    "LANGUAGE RULE: the user writes Hinglish. Write your reply to the user in Hinglish: Hindi in English letters, "
+    "mixed with English food words, friendly and short. Example: 'Zaroor! Maine ek spicy veg dish dhoondh li hai, "
+    "kya add kar doon?' Keep dish names, prices (₹) and all tool arguments in English.")}
+
+def looks_hinglish(text):
+    return any(w.strip(".,!?'\"") in HINGLISH for w in text.lower().split())
 
 def system_prompt(profile):
     return f"""You are Genie, a food ordering assistant. User profile: {json.dumps(profile)}.
@@ -56,7 +69,7 @@ class Genie:
         self.profile, self.server, self.token = profile, server, token
         self.tools = self.allowed = None
         self.history = [{"role": "system", "content": system_prompt(profile)}]
-        self.pending, self.second_check, self.turns = None, False, 0
+        self.pending, self.second_check, self.turns, self.hinglish = None, False, 0, False
 
     async def __aenter__(self):
         if not self.token:   # command-line use: ask the server for a test user
@@ -89,19 +102,31 @@ class Genie:
 
     async def _say(self, text, on_tool):
         out = {"reply": None, "tools": [], "preview": None, "placed": None, "llm_calls": 0,
-               "prompt_tokens": 0, "completion_tokens": 0, "error": None}
+               "prompt_tokens": 0, "completion_tokens": 0, "error": None, "lang": "en"}
         self.history.append({"role": "user", "content": text})
+        if looks_hinglish(text): self.hinglish = True   # stays on for the rest of the conversation
+        if self.hinglish: out["lang"] = "hi"
 
         if self.pending and text.lower().rstrip(".!") in YES:
             if self.pending["needs_extra_confirmation"] and not self.second_check:
                 self.second_check = True
-                out["reply"] = (f"That is ₹{self.pending['total']}, {self.pending['extra_confirmation_reason']}. "
-                                "Type yes again to confirm.")
+                reason = self.pending["extra_confirmation_reason"]
+                if self.hinglish:
+                    why = "aapke budget se zyada" if "budget" in reason else "₹2000 se zyada"
+                    out["reply"] = f"Yeh ₹{self.pending['total']} hai, {why}. Confirm karne ke liye dobara yes likhein."
+                else:
+                    out["reply"] = f"That is ₹{self.pending['total']}, {reason}. Type yes again to confirm."
             else:
                 ok, result = await self.call("place_order", {"confirmation_id": self.pending["confirmation_id"],
                                                              "confirm_high_value": self.second_check})
                 out["placed"] = json.loads(result) if ok else None
-                out["reply"] = f"Order placed: {result}" if ok else f"Could not order: {result}"
+                if ok:
+                    o = out["placed"]
+                    out["reply"] = (f"Order ho gaya ✅ Order id {o['order_id']}, total ₹{o['total']}. Status side mein dekh sakte hain."
+                                    if self.hinglish else
+                                    f"Order placed ✅ Order id {o['order_id']}, total ₹{o['total']}. Track it in the panel.")
+                else:
+                    out["reply"] = ("Order nahi ho paya: " if self.hinglish else "Could not order: ") + result
                 self.pending, self.second_check = None, False
             self.history.append({"role": "assistant", "content": out["reply"]})
             return out
@@ -110,7 +135,7 @@ class Genie:
         seen, nudged = set(), False
         try:
             for _ in range(10):
-                msg, usage = await ask_llm(self.history, self.tools)
+                msg, usage = await ask_llm(self.history + ([HINGLISH_RULE] if self.hinglish else []), self.tools)
                 out["llm_calls"] += 1
                 out["prompt_tokens"] += usage.get("prompt_tokens", 0)
                 out["completion_tokens"] += usage.get("completion_tokens", 0)
