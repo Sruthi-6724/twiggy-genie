@@ -1,12 +1,12 @@
 {
  "summary": {
-  "intents_run": 20,
-  "task_success": "19/20",
+  "intents_run": 25,
+  "task_success": "25/25",
   "constraint_violations": 0,
-  "avg_tool_calls": 3.0,
-  "avg_latency_seconds": 42.6,
-  "total_tokens": 162482,
-  "estimated_cost_usd": 0.0331,
+  "avg_tool_calls": 3.3,
+  "avg_latency_seconds": 25.2,
+  "total_tokens": 237077,
+  "estimated_cost_usd": 0.0489,
   "model": "openai/gpt-oss-20b"
  },
  "results": [
@@ -241,16 +241,74 @@
   {
    "id": 20,
    "text": "a dessert under 150",
-   "passed": false,
-   "failures": [
-    "Groq error 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m68y9ny6eqjt6902z67xedzf` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.gro"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": 0,
-   "seconds": 481.3,
+   "seconds": 14.1,
+   "tools": 4,
+   "llm_calls": 7,
+   "prompt_tokens": 7048,
+   "completion_tokens": 976
+  },
+  {
+   "id": 21,
+   "text": "a vegetarian dinner without dairy under 350",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 45.6,
+   "tools": 4,
+   "llm_calls": 5,
+   "prompt_tokens": 11418,
+   "completion_tokens": 2223
+  },
+  {
+   "id": 22,
+   "text": "chicken biryani for two",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 8.5,
+   "tools": 3,
+   "llm_calls": 4,
+   "prompt_tokens": 7013,
+   "completion_tokens": 903
+  },
+  {
+   "id": 23,
+   "text": "jain food, gluten free",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 160.8,
+   "tools": 9,
+   "llm_calls": 11,
+   "prompt_tokens": 29604,
+   "completion_tokens": 3729
+  },
+  {
+   "id": 24,
+   "text": "chinese food, I am allergic to soy",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 25.6,
+   "tools": 3,
+   "llm_calls": 6,
+   "prompt_tokens": 8559,
+   "completion_tokens": 2138
+  },
+  {
+   "id": 25,
+   "text": "make it two",
+   "passed": true,
+   "failures": [],
+   "violations": 0,
+   "seconds": 3.1,
    "tools": 1,
-   "llm_calls": 1,
-   "prompt_tokens": 640,
-   "completion_tokens": 111
+   "llm_calls": 2,
+   "prompt_tokens": 1380,
+   "completion_tokens": 355
   }
  ]
 }

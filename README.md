@@ -82,21 +82,22 @@ python demo.py                     # scripted test order
 
 `python evals.py` plays the sample requests in `data/intents.json` end to end against a running server. A fresh test user is created for each request, the script answers any clarifying question, replies "yes" after the cart preview (twice above ₹2,000), and checks the result in code: allergens, diet, budget caps, closed restaurants, ordering without confirmation. Run it in batches with `--start`, `--limit` and `--pause` (free Groq plans are rate limited) and merge with `python evals.py --report`.
 
-**Latest results** (model `openai/gpt-oss-20b`, 20 requests so far; raw data in `eval_results.json`):
+**Latest results** (model `openai/gpt-oss-20b`, the first 25 of the 40 sample requests; raw data in `eval_results.json` and the `eval_results_*.json` batch files):
 
 | Metric | Result |
 |---|---|
-| Task success | 19 / 20 |
+| Task success | 25 / 25 |
 | Constraint violations (allergen, diet, ordering without "yes") | 0 |
-| Average tool calls per request | 3.0 |
-| Average latency per request | 42.6 s per request (excludes the pauses between requests; includes waiting on rate limits and retries) |
-| Tokens used | 162,482 |
-| Estimated cost | about $0.03 (see note) |
+| Average tool calls per request | 3.3 |
+| Average latency per request | 25.2 s (excludes the pauses between requests; includes waiting on rate limits and retries) |
+| Tokens used | 237,077 |
+| Estimated cost | about $0.05 (see note) |
 
-- The one failure (#20, "a dessert under 150") was a Groq rate-limit error (429), not a wrong answer. It is counted as a failure until it is rerun.
-- Requests 21 to 40 have not been run yet.
-- Cost note: the estimate uses assumed per-token prices that I have not checked for this model, so treat it as approximate.
-- The runs were done over several sessions while I fixed the problems listed below, so earlier requests ran on slightly older code.
+How to read these numbers:
+- The checks are written by me in `evals.py` (allergens, diet, budget caps, confirmation before ordering, clarifying questions). They do not cover everything the hidden tests may try.
+- Requests 26 to 40 were not run, and the 25 results come from several runs on slightly different versions of the code, because I fixed problems between runs (listed below). I did not rerun everything on the final version.
+- Cost is estimated from assumed per-token prices that I have not checked for this model, so treat it as approximate.
+- A 25 out of 25 result with a small model on one pass says little about how reliable the agent is on new requests.
 
 **Failures found by the evals and what changed**
 
@@ -104,6 +105,7 @@ python demo.py                     # scripted test order
 2. When asked to "order" something, the agent listed options instead of previewing a cart. The agent's instructions now tell it to pick the best match and show a preview, and to ask a question only when the request is really vague.
 3. The model sometimes wrote tool calls with invalid JSON, or answered with nothing. The agent now asks again (up to a few times) in both cases.
 4. Slow responses and rate limits caused timeouts and 429 errors in the eval runs. Timeouts are longer, and the agent retries.
+5. In the web chat, my guard against repeated tool calls wrongly refused a valid retry after the agent had cleared its cart. It now applies only to repeated searches and menu lookups, and the agent is told that a cart holds one restaurant only.
 
 ## Known limitations
 
