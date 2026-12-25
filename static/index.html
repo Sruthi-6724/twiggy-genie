@@ -210,6 +210,7 @@ async function send(text) {
 function handle(ev, trace, body) {
   if (ev.event === "tool") {
     const d = el("span", ev.ok ? "tool" : "tool bad", `${ICON[ev.name] || "⚙️"} ${ev.name.replace(/_/g, " ")} ${short(ev.args)} ${ev.ok ? "✓" : "✗"}`);
+    if (ev.detail) d.title = ev.detail;
     trace.append(d); if (/cart|preview/.test(ev.name)) loadCart(); scroll();
   } else {
     if (ev.error) body.append(el("p", "err", ev.error));

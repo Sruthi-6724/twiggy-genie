@@ -165,7 +165,7 @@ async def chat(request: Request, body: dict):
     genie, queue = GENIES[token], asyncio.Queue()
 
     def on_tool(name, args, ok, result):
-        queue.put_nowait({"event": "tool", "name": name, "args": args, "ok": ok})
+        queue.put_nowait({"event": "tool", "name": name, "args": args, "ok": ok, "detail": None if ok else result[:160]})
 
     async def run():
         try:

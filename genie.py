@@ -12,6 +12,7 @@ def system_prompt(profile):
     return f"""You are Genie, a food ordering assistant. User profile: {json.dumps(profile)}.
 Use the tools; never invent dishes or ids. Spicy means min_spice 3 or more.
 If the user asks you to order something you can find, choose the best match yourself (highest rated that fits every limit), add it to the cart and call preview_order. Do not just list options.
+A cart holds dishes from ONE restaurant only: choose one restaurant, then add everything from it. If add_to_cart fails, read the error and fix it.
 Ask ONE short question only when the request is too vague to search (for example no food, cuisine or dish is named).
 When the cart is ready, call preview_order.
 You cannot place orders: the app does that when the user types yes.
@@ -124,7 +125,7 @@ class Genie:
                 for c in calls:
                     name, raw = c["function"]["name"], c["function"]["arguments"]
                     try:
-                        if (name, raw) in seen and name != "view_cart":
+                        if name in ("search_restaurants", "get_menu") and (name, raw) in seen:   # only repeated looking is a loop
                             ok, result = False, "You already made this exact call. Change it or answer the user."
                         else:
                             seen.add((name, raw))
