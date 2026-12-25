@@ -1,7 +1,7 @@
-import asyncio, contextlib, json
+import asyncio, contextlib, json, logging
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from mcp.server.fastmcp import Context, FastMCP
 from pydantic import BaseModel
 import core, db
@@ -100,6 +100,12 @@ async def lifespan(app):
         yield
 
 app = FastAPI(lifespan=lifespan)
+
+@app.exception_handler(Exception)
+async def show_error(request: Request, exc: Exception):
+    """Name the real problem in the response and the log, instead of a bare 'Internal Server Error'."""
+    logging.getLogger("uvicorn.error").error("Unhandled error on %s: %r", request.url.path, exc)
+    return JSONResponse({"detail": f"{type(exc).__name__}: {str(exc)[:200]}"}, status_code=500)
 
 def respond(fn, *args):
     try: return {"token": fn(*args)}
