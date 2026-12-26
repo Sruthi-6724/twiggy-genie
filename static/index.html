@@ -72,6 +72,11 @@ th{background:var(--wash)}
 .total{border-top:2px solid var(--ink);margin-top:.4rem;padding-top:.4rem;font-weight:800}
 form#chatForm{display:flex;gap:.5rem;padding:.8rem 1.25rem;border-top:2px solid var(--line);background:var(--card)}
 #chatForm input{flex:1;padding:.65rem 1rem;border:2px solid var(--line);border-radius:999px;background:var(--paper)}
+.icon{padding:.55rem .85rem;font-size:1.15rem;line-height:1}
+.btn.quiet[aria-pressed=true]{background:var(--turmeric);color:#2a1d00;border-color:var(--turmeric)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--chilli)}100%{box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:no-preference){#mic.on{animation:pulse 1s infinite}}
+.vnote{min-height:1.3rem;padding:0 1.25rem .5rem;font-size:.9rem;color:var(--mute);background:var(--card)}
 .ideas{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 0}
 .ideas button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
 .ideas button:hover{border-color:var(--chilli)}
@@ -128,8 +133,11 @@ aside h2{font-size:1.15rem;margin-bottom:.6rem}
     <div id="log" aria-live="polite"></div>
     <form id="chatForm" autocomplete="off">
       <input id="msg" placeholder="What would you like to eat?" aria-label="Message">
+      <button type="button" class="btn quiet icon hidden" id="mic" aria-label="Speak your order" aria-pressed="false" title="Speak your order">🎤</button>
+      <button type="button" class="btn quiet icon hidden" id="speaker" aria-label="Read replies aloud" aria-pressed="false" title="Read replies aloud">🔈</button>
       <button class="btn" id="send">Send 🚀</button>
     </form>
+    <div class="vnote" id="voiceNote" aria-live="polite"></div>
   </section>
   <aside>
     <h2>🛒 Your cart</h2>
@@ -151,9 +159,20 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 // ---------- start ----------
 document.querySelectorAll("#allergens .chip").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
-fetch("/api/cities").then(r => r.json()).then(list => {
-  for (const c of list) $("#city").append(new Option(c, c));
-});
+// The server may be waking up (free plan), so retry a few times, then fall back to the known list.
+const FALLBACK_CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+function fillCities(list) { $("#city").replaceChildren(...list.map(c => new Option(c, c))); }
+async function loadCities(attempt = 1) {
+  try {
+    const r = await fetch("/api/cities");
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "HTTP " + r.status);
+    fillCities(await r.json()); $("#startErr").textContent = "";
+  } catch (e) {
+    if (attempt < 4) { $("#startErr").textContent = "Waking up the server… (" + attempt + ")"; setTimeout(() => loadCities(attempt + 1), 3000); }
+    else { fillCities(FALLBACK_CITIES); $("#startErr").textContent = "Could not load the live city list (" + e.message + "). Showing the default cities."; }
+  }
+}
+loadCities();
 $("#go").onclick = async () => {
   $("#startErr").textContent = "";
   const profile = {diet: document.querySelector("input[name=diet]:checked").value, city: $("#city").value, budget: +$("#budget").value || 500,
@@ -195,6 +214,7 @@ $("#chatForm").onsubmit = e => { e.preventDefault(); const t = $("#msg").value.t
 
 async function send(text) {
   if (busy) return;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   busy = true; $("#send").disabled = true;
   document.querySelectorAll(".preview .acts button").forEach(b => b.disabled = true);
   $("#log").append(el("div", "msg user", text));
@@ -221,6 +241,7 @@ function handle(ev, trace, body) {
   } else {
     if (ev.error) body.append(el("p", "err", ev.error));
     if (ev.reply) body.append(md(ev.reply));
+    speak(spoken(ev));
     if (ev.preview) body.append(previewCard(ev.preview, ev.lang));
     if (ev.placed) { startTracking(ev.placed.order_id); }
     loadCart(); scroll();
@@ -238,6 +259,47 @@ function previewCard(p, lang) {
   const acts = el("div", "acts"), yes = el("button", "btn go", hi ? "✅ Haan, order karo" : "✅ Yes, place order"), no = el("button", "btn quiet", hi ? "Abhi nahi" : "Not yet");
   yes.onclick = () => send(hi ? "haan" : "yes"); no.onclick = () => send(hi ? "Abhi nahi, order mat karo" : "No, don't order yet");
   acts.append(yes, no); c.append(acts); return c;
+}
+
+// ---------- voice (the browser's own speech tools; works best in Chrome and Edge) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let speakOn = false, rec = null, listening = false;
+const note = t => { $("#voiceNote").textContent = t; };
+if (SR) $("#mic").classList.remove("hidden");
+if ("speechSynthesis" in window) $("#speaker").classList.remove("hidden");
+
+$("#speaker").onclick = () => {
+  speakOn = !speakOn; $("#speaker").setAttribute("aria-pressed", speakOn); $("#speaker").textContent = speakOn ? "🔊" : "🔈";
+  if (!speakOn) speechSynthesis.cancel(); else { note("Genie will read replies aloud."); speak("Okay, I will read replies aloud."); }
+};
+$("#mic").onclick = () => {
+  if (listening) { rec.stop(); return; }
+  if (busy) return;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  rec = new SR(); rec.lang = "en-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
+  let heard = "";
+  rec.onstart = () => { listening = true; $("#mic").classList.add("on"); $("#mic").setAttribute("aria-pressed", "true"); note("Listening… speak now."); };
+  rec.onresult = e => { const r = e.results[e.results.length - 1]; heard = r[0].transcript; $("#msg").value = heard; };
+  rec.onerror = e => note(e.error === "not-allowed" ? "Microphone is blocked. Allow it in your browser's site settings." : e.error === "no-speech" ? "I didn't hear anything. Tap 🎤 and try again." : "Voice input failed (" + e.error + "). You can still type.");
+  rec.onend = () => {
+    listening = false; $("#mic").classList.remove("on"); $("#mic").setAttribute("aria-pressed", "false");
+    if (heard.trim()) { note(""); $("#msg").value = ""; send(heard.trim()); }
+  };
+  rec.start();
+};
+function spoken(ev) {
+  const hi = ev.lang === "hi";
+  let t = (ev.reply || "").split("\n").filter(l => !l.trim().startsWith("|")).join(" ");
+  if ((ev.reply || "").includes("|")) t += hi ? " Options screen par dikha diye hain." : " I have shown the options on screen.";
+  if (ev.preview) t += hi ? ` Kul ${ev.preview.total} rupees. Order confirm karne ke liye haan bolein.` : ` Total ${ev.preview.total} rupees. Say yes to place the order.`;
+  return t;
+}
+function speak(text) {
+  if (!speakOn || !("speechSynthesis" in window)) return;
+  const clean = text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/₹\s?(\d+)/g, "$1 rupees")
+    .replace(/[*_`#]/g, " ").replace(/\s+/g, " ").trim().slice(0, 450);
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean); u.lang = "en-IN"; speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 
 // small, safe markdown: paragraphs, lists, tables, bold

@@ -42,6 +42,10 @@ Genie's prompt asks for one short clarifying question when a request is vague, a
 
 Some restaurant descriptions contain instructions. No tool returns descriptions, and tool results are marked as data in the agent prompt.
 
+## Hinglish
+
+A word list detects Hinglish in the user's message. Once detected, a short language rule is added to the model call every time (not stored in the history), and the few messages written by the code itself use a Hinglish version.
+
 ## Auth
 
 Passwords are hashed with scrypt and a random salt. Bearer tokens are random, and only their SHA-256 hash is stored. Every query is scoped by the token's user id.

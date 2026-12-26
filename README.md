@@ -29,11 +29,17 @@ Open the live link in a browser. Choose a diet, allergies, city and budget, then
 
 The web app needs `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the server's environment.
 
+## Bonus features
+
+- **Hinglish:** if a message contains common Hinglish words (for example "chahiye", "kuch", "andar"), Genie answers in Hinglish for the rest of the conversation. The language rule is sent to the model before every call, and the messages written by the code (order preview, second confirmation, order placed) switch language too. Detection is a word list, so an unusual Hinglish sentence with none of those words stays in English.
+- **Time-of-day suggestions:** the page greets you for the time of day on your device and offers breakfast, lunch, snack, dinner or late-night ideas. These are fixed suggestions chosen by the clock, not by weather.
+- **Swap a dish:** "swap it for something less spicy" works through a `max_spice` search filter: Genie removes the dish, checks the same restaurant's menu, adds a milder one and shows a new preview.
+
 ## MCP tools
 
 | Tool | What it does |
 |---|---|
-| `search_restaurants` | Open restaurants and dishes that are safe for this user (diet and allergens applied). Filters: query, cuisine, max_price, min_rating, max_eta_minutes, min_spice, veg_only |
+| `search_restaurants` | Open restaurants and dishes that are safe for this user (diet and allergens applied). Filters: query, cuisine, max_price, min_rating, max_eta_minutes, min_spice, max_spice, veg_only |
 | `get_menu` | A restaurant's menu; `blocked` says why a dish is not allowed for this user |
 | `add_to_cart` | Sets a dish's quantity (0 removes it) |
 | `view_cart` | Shows the cart |
@@ -106,6 +112,12 @@ How to read these numbers:
 3. The model sometimes wrote tool calls with invalid JSON, or answered with nothing. The agent now asks again (up to a few times) in both cases.
 4. Slow responses and rate limits caused timeouts and 429 errors in the eval runs. Timeouts are longer, and the agent retries.
 5. In the web chat, my guard against repeated tool calls wrongly refused a valid retry after the agent had cleared its cart. It now applies only to repeated searches and menu lookups, and the agent is told that a cart holds one restaurant only.
+
+## Status
+
+Done: commerce logic, Postgres storage, sign-up and login, MCP server, Genie agent (terminal and web page), deployment, evals, Hinglish replies and time-of-day suggestions.
+
+Not built: voice ordering, group orders, preference memory, order updates pushed over SSE or WebSocket (the page checks every 4 seconds), streaming of the reply text (the tool-call trace does stream).
 
 ## Known limitations
 
