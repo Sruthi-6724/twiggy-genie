@@ -194,13 +194,16 @@ $("#go").onclick = async () => {
 const COORDS = {Bengaluru:[12.97,77.59], Chennai:[13.08,80.27], Delhi:[28.61,77.21], Hyderabad:[17.39,78.49], Mumbai:[19.08,72.88], Pune:[18.52,73.86]};
 const RAIN = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
 async function getWeather(city) {
-  const p = COORDS[city]; if (!p) return null;
+  const p = COORDS[city]; if (!p) return {error: "unknown city " + city};
   try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 3500);
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[0]}&longitude=${p[1]}&current=temperature_2m,weather_code`, {signal: ctl.signal});
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[0]}&longitude=${p[1]}&current=temperature_2m,weather_code`, {signal: ctl.signal, cache: "no-store"});
+    clearTimeout(t);
+    if (!r.ok) return {error: "service answered " + r.status};
     const c = (await r.json()).current;
+    if (!c) return {error: "no data in the answer"};
     return {temp: Math.round(c.temperature_2m), code: c.weather_code};
-  } catch { return null; }   // no weather is fine: the page falls back to time-of-day ideas
+  } catch (e) { return {error: e.name === "AbortError" ? "took too long" : "request blocked or offline"}; }
 }
 function weatherIdeas(w, city) {
   if (RAIN(w.code)) return [`🌧️ It's raining in ${city} (${w.temp}°C), a good time for something hot.`, [["☕", "A hot snack under ₹200"], ["🍲", "Something hot and comforting under ₹300"]]];
@@ -219,7 +222,7 @@ async function greet(city) {
   const [m, c] = genieBox();
   const first = el("p", "", `${slot[0]} ${slot[1]}! I'm Genie. Tell me what you feel like eating, or try one of these.`);
   c.append(first); $("#log").append(m);
-  const w = await getWeather(city), wi = w && weatherIdeas(w, city);
+  const w = await getWeather(city), wi = w && !w.error && weatherIdeas(w, city);
   let chips = [...slot[2], ["🗣️", "Kuch spicy chahiye, 300 ke andar"]];
   if (wi) {
     first.textContent = `${slot[0]} ${slot[1]}! ${wi[0]} I'm Genie. Tell me what you feel like eating, or try one of these.`;
@@ -230,6 +233,7 @@ async function greet(city) {
     const b = el("button", "", icon + " " + t); b.type = "button"; b.onclick = () => send(t); ideas.append(b);
   }
   c.append(ideas);
+  if (w && w.error) c.append(el("div", "credit", "Weather unavailable right now (" + w.error + ")."));
   if (wi) { const a = el("a", "credit", "Weather data by Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; c.append(a); }
 }
 
