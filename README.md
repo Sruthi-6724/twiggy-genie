@@ -32,7 +32,8 @@ The web app needs `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the server's e
 ## Bonus features
 
 - **Hinglish:** if a message contains common Hinglish words (for example "chahiye", "kuch", "andar"), Genie answers in Hinglish for the rest of the conversation. The language rule is sent to the model before every call, and the messages written by the code (order preview, second confirmation, order placed) switch language too. Detection is a word list, so an unusual Hinglish sentence with none of those words stays in English.
-- **Time-of-day suggestions:** the page greets you for the time of day on your device and offers breakfast, lunch, snack, dinner or late-night ideas. These are fixed suggestions chosen by the clock, not by weather.
+- **Time-of-day and weather suggestions:** the page greets you for the time of day on your device and offers breakfast, lunch, snack, dinner or late-night ideas. It also reads the current temperature and rain for the chosen city from the free Open-Meteo service (browser to Open-Meteo, using the centre of the city, no location permission). Rain, heat (32 °C or more) and cool weather (20 °C or less) change the suggestion chips; a mild day shows the temperature only. If the weather cannot be loaded, the page says so and keeps the time-of-day ideas. The suggestions are fixed texts chosen by the weather type, not decided by the agent.
+- **Voice ordering:** the page has a 🎤 button to speak your order and a 🔈 switch to hear replies read aloud (prices spoken as rupees, and the order total is read after a preview, so you can say "yes" by voice). It uses the browser's built-in speech tools, so it needs Chrome or Edge, microphone permission and an internet connection. It is not available in Firefox, and it was only tested by hand.
 - **Swap a dish:** "swap it for something less spicy" works through a `max_spice` search filter: Genie removes the dish, checks the same restaurant's menu, adds a milder one and shows a new preview.
 
 ## MCP tools
@@ -115,9 +116,9 @@ How to read these numbers:
 
 ## Status
 
-Done: commerce logic, Postgres storage, sign-up and login, MCP server, Genie agent (terminal and web page), deployment, evals, Hinglish replies and time-of-day suggestions.
+Done: commerce logic, Postgres storage, sign-up and login, MCP server, Genie agent (terminal and web page), deployment, evals, Hinglish replies, time-of-day and weather suggestions, and voice ordering.
 
-Not built: voice ordering, group orders, preference memory, order updates pushed over SSE or WebSocket (the page checks every 4 seconds), streaming of the reply text (the tool-call trace does stream).
+Not built: group orders, preference memory, order updates pushed over SSE or WebSocket (the page checks every 4 seconds), streaming of the reply text (the tool-call trace does stream).
 
 ## Known limitations
 
