@@ -206,7 +206,7 @@ function weatherIdeas(w, city) {
   if (RAIN(w.code)) return [`🌧️ It's raining in ${city} (${w.temp}°C), a good time for something hot.`, [["☕", "A hot snack under ₹200"], ["🍲", "Something hot and comforting under ₹300"]]];
   if (w.temp >= 32) return [`☀️ It's hot in ${city} (${w.temp}°C), so something cool could be nice.`, [["🍨", "A cold dessert under ₹150"], ["🥗", "Something light and cooling"]]];
   if (w.temp <= 20) return [`🧥 It's cool in ${city} (${w.temp}°C), so something warm sounds good.`, [["🍛", "Something hot and hearty under ₹350"], ["🍵", "Something warm and light"]]];
-  return null;
+  return [`🌡️ It's ${w.temp}°C and pleasant in ${city}.`, null];   // mild day: show the weather, keep the usual ideas
 }
 
 async function greet(city) {
@@ -223,7 +223,7 @@ async function greet(city) {
   let chips = [...slot[2], ["🗣️", "Kuch spicy chahiye, 300 ke andar"]];
   if (wi) {
     first.textContent = `${slot[0]} ${slot[1]}! ${wi[0]} I'm Genie. Tell me what you feel like eating, or try one of these.`;
-    chips = [...wi[1], slot[2][0], ["🗣️", "Kuch spicy chahiye, 300 ke andar"]];
+    if (wi[1]) chips = [...wi[1], slot[2][0], ["🗣️", "Kuch spicy chahiye, 300 ke andar"]];
   }
   const ideas = el("div", "ideas");
   for (const [icon, t] of chips) {
