@@ -16,6 +16,12 @@ curl -X POST https://twiggy-genie-ngip.onrender.com/api/eval/token \
 This creates a fresh user with that profile and returns `{"token": "..."}`.
 `diet` is one of `veg`, `jain`, `eggetarian`, `nonveg`. You can also try it at `/docs`.
 
+## Test logins
+
+- **Instant test users:** `POST /api/eval/token` (above) creates a fresh user with the profile you send and returns a token. No password is involved.
+- **Web page:** the live page has three tabs: Quick start (a test profile, no account), Sign up and Log in.
+- **Demo account on the live site:** email `demo.twiggy@example.com`, password `TwiggyDemo123` (diet: vegetarian, allergy: peanut, city: Bengaluru, budget: 500). It is a throwaway account that holds no real data.
+
 ## Connect an MCP client
 
 - URL: `https://twiggy-genie-ngip.onrender.com/mcp` (Streamable HTTP)
@@ -71,7 +77,7 @@ venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create a `.env` file (never commit it):
+Copy `.env.example` to `.env` and fill it in (never commit `.env`):
 
 ```
 DATABASE_URL=postgresql://...      # a Postgres database, e.g. Neon
@@ -128,3 +134,17 @@ Not built: group orders, and streaming of the reply text word by word (the tool-
 - The Genie terminal agent uses a fixed test profile.
 
 See ARCHITECTURE.md for how it fits together.
+
+## AI usage log
+
+**AI used to build this project:** Claude (Anthropic), through a chat window, over several sessions. It was used for:
+- planning the architecture and the order in which to build things;
+- writing most of the code: the commerce logic and guardrails, the Postgres layer, the MCP server, the Genie agent, the web page (chat, cart, voice, weather, login), the eval script and the tests;
+- debugging, by pasting error messages and logs back and getting fixes;
+- drafting this README and ARCHITECTURE.md.
+
+**What I did myself:** chose the stack and the features, ran and tested everything on my own machine and on the live site, tested the MCP server in MCP Inspector, set up the Neon database and the Render deployment, ran the evals on my Groq key, and decided what to keep, change or leave out (for example, group orders, and not enforcing opening hours against the clock).
+
+**Problems that AI-written code had, found by running it:** the repeated-call guard that wrongly blocked a valid retry, search results that returned nothing and made the agent loop, the model writing invalid JSON in tool calls, and stale files after copying. Each is described under Evals or fixed in the code.
+
+**AI inside the product:** Genie uses a Groq-hosted model (`openai/gpt-oss-20b` in the evals) for the conversation. Every safety rule (allergens, diet, confirmation, budget, hidden restaurant descriptions) is enforced in code, not by the model. Weather data comes from Open-Meteo.
