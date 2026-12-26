@@ -265,7 +265,7 @@ function previewCard(p, lang) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let speakOn = false, rec = null, listening = false;
 const note = t => { $("#voiceNote").textContent = t; };
-if (SR) $("#mic").classList.remove("hidden");
+if (SR) $("#mic").classList.remove("hidden"); else note("Voice input is not supported in this browser. Use Chrome or Edge to speak your order.");
 if ("speechSynthesis" in window) $("#speaker").classList.remove("hidden");
 
 $("#speaker").onclick = () => {
@@ -280,7 +280,15 @@ $("#mic").onclick = () => {
   let heard = "";
   rec.onstart = () => { listening = true; $("#mic").classList.add("on"); $("#mic").setAttribute("aria-pressed", "true"); note("Listening… speak now."); };
   rec.onresult = e => { const r = e.results[e.results.length - 1]; heard = r[0].transcript; $("#msg").value = heard; };
-  rec.onerror = e => note(e.error === "not-allowed" ? "Microphone is blocked. Allow it in your browser's site settings." : e.error === "no-speech" ? "I didn't hear anything. Tap 🎤 and try again." : "Voice input failed (" + e.error + "). You can still type.");
+  rec.onerror = e => {
+    if (e.error === "language-not-supported" && rec.lang !== "en-US") { rec.lang = "en-US"; note("Switching to US English…"); try { rec.start(); } catch {} return; }
+    const why = {"not-allowed": "The microphone is blocked. Click the lock icon next to the address, allow the microphone, and reload.",
+      "service-not-allowed": "This browser will not allow voice input here. Try Chrome or Edge.",
+      "no-speech": "I didn't hear anything. Tap 🎤 and try again.",
+      "audio-capture": "No microphone was found. Check that one is connected and not used by another app.",
+      "network": "Voice input needs an internet connection to the browser's speech service. Check your connection, or turn off a VPN or ad blocker."};
+    note(why[e.error] || "Voice input failed (" + e.error + "). You can still type.");
+  };
   rec.onend = () => {
     listening = false; $("#mic").classList.remove("on"); $("#mic").setAttribute("aria-pressed", "false");
     if (heard.trim()) { note(""); $("#msg").value = ""; send(heard.trim()); }
