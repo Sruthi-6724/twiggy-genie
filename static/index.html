@@ -202,6 +202,11 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   $("#startErr").textContent = "";
 });
 $("#restart").onclick = () => location.reload();
+// Remember the email (never the password or token) so "Start over" opens on the Log in tab.
+try {
+  const saved = localStorage.getItem("twiggyEmail");
+  if (saved) { $("#email").value = saved; document.querySelector(".tabs button[data-mode=login]").click(); $("#startErr").textContent = ""; }
+} catch {}
 $("#go").onclick = async () => {
   $("#startErr").textContent = ""; $("#go").disabled = true;
   try {
@@ -215,6 +220,7 @@ $("#go").onclick = async () => {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.detail || "Could not start");
     token = data.token;
+    if (mode !== "quick") { try { localStorage.setItem("twiggyEmail", email); } catch {} }
     let city = profile.city;
     if (mode === "login") { const me = await (await api("/api/me")).json(); city = me.city; }
     $("#start").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#restart").classList.remove("hidden");
