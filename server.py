@@ -143,6 +143,34 @@ def home():
 def cities():
     return sorted({r["city"] for r in core.RESTAURANTS.values()})
 
+def bearer(request: Request):
+    user_of(request)
+    return request.headers["authorization"].removeprefix("Bearer ").strip()
+
+@app.get("/api/me")
+def account(request: Request):
+    return core.account(bearer(request))
+
+@app.get("/api/usual")
+def usual(request: Request):
+    return core.usual(bearer(request)) or {}
+
+@app.get("/api/order/{order_id}/stream")
+async def order_stream(order_id: str, request: Request):
+    """Pushes the order status to the page each time it changes (server-sent events)."""
+    token = bearer(request)
+    async def events():
+        last = None
+        for _ in range(300):   # about 10 minutes
+            try: o = await asyncio.to_thread(core.track, token, order_id)
+            except ValueError: break
+            if o["status"] != last:
+                last = o["status"]
+                yield f"data: {json.dumps(o)}\n\n"
+            if last in ("DELIVERED", "CANCELLED") or await request.is_disconnected(): break
+            await asyncio.sleep(2)
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+
 @app.get("/api/cart")
 def cart(request: Request):
     return core.cart_of(user_of(request)["id"])

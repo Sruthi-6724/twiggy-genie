@@ -196,3 +196,23 @@ def cancel(token, order_id):
         raise ValueError("too late to cancel")
     db.run("UPDATE orders SET cancelled=TRUE WHERE id=%s", (order_id,))
     return track(token, order_id)
+
+def account(token):
+    """The signed-in user's email and profile."""
+    user = me(token)
+    row = db.one("SELECT email FROM users WHERE id=%s", (user["id"],))
+    return {"email": row["email"], "diet": user["diet"], "city": user["city"], "budget": user["budget"],
+            "allergens": user["allergens"], "address": user.get("address", "")}
+
+def usual(token):
+    """The restaurant the user orders from most (ties: the most recent) and what they last ordered there."""
+    user = me(token)
+    rows = db.run("SELECT cart FROM orders WHERE user_id=%s AND NOT cancelled ORDER BY placed DESC", (user["id"],))
+    rid = lambda cart: DISHES[cart["items"][0]["dish_id"]]["restaurant_id"]
+    counts = {}
+    for r in rows: counts[rid(r["cart"])] = counts.get(rid(r["cart"]), 0) + 1
+    if not counts: return None
+    best = max(counts, key=counts.get)   # first maximum = most recently ordered among ties
+    last = next(r["cart"] for r in rows if rid(r["cart"]) == best)
+    return {"restaurant": RESTAURANTS[best]["name"], "times": counts[best],
+            "items": [{"name": i["name"], "quantity": i["quantity"]} for i in last["items"]]}

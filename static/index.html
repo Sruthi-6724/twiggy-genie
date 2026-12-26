@@ -78,6 +78,11 @@ form#chatForm{display:flex;gap:.5rem;padding:.8rem 1.25rem;border-top:2px solid 
 @media (prefers-reduced-motion:no-preference){#mic.on{animation:pulse 1s infinite}}
 .vnote{min-height:1.3rem;padding:0 1.25rem .5rem;font-size:.9rem;color:var(--mute);background:var(--card)}
 .credit{display:block;margin-top:.5rem;font-size:.8rem;color:var(--mute)}
+.tabs{display:flex;gap:.4rem;margin-bottom:1.2rem}
+.tabs button{flex:1;padding:.55rem .4rem;border:2px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{border-color:var(--chilli);background:var(--turmeric);color:#2a1d00}
+#restart{margin-left:auto;background:transparent;color:#fff;border:2px solid #cfcdf5;padding:.3rem .9rem;font-size:.85rem}
+.field input[type=text],.field input[type=email],.field input[type=password]{width:100%;padding:.65rem .8rem;border:2px solid var(--line);border-radius:10px;background:var(--card)}
 .ideas{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 0}
 .ideas button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
 .ideas button:hover{border-color:var(--chilli)}
@@ -101,11 +106,21 @@ aside h2{font-size:1.15rem;margin-bottom:.6rem}
 </style>
 </head>
 <body>
-<header><span class="logo" aria-hidden="true">🧞</span><h1>Genie</h1><span>Twiggy's ordering assistant</span></header>
+<header><span class="logo" aria-hidden="true">🧞</span><h1>Genie</h1><span>Twiggy's ordering assistant</span><button class="btn hidden" id="restart" type="button">↩ Start over</button></header>
 
 <main id="start">
   <h2>🍽️ What can you eat?</h2>
   <p>Genie only shows dishes that fit your answers, and asks before it orders.</p>
+  <div class="tabs" role="tablist" aria-label="How to start">
+    <button type="button" role="tab" aria-selected="true" data-mode="quick">⚡ Quick start</button>
+    <button type="button" role="tab" aria-selected="false" data-mode="signup">📝 Sign up</button>
+    <button type="button" role="tab" aria-selected="false" data-mode="login">🔑 Log in</button>
+  </div>
+  <div id="authFields" class="hidden">
+    <label class="field"><b>✉️ Email</b><input id="email" type="email" autocomplete="email"></label>
+    <label class="field"><b>🔒 Password</b><input id="password" type="password" autocomplete="current-password"><small>At least 8 characters.</small></label>
+  </div>
+  <div id="profileFields">
   <fieldset class="field"><legend>Diet</legend>
     <div class="diets">
       <input type="radio" name="diet" id="d1" value="veg" checked><label for="d1"><span aria-hidden="true">🥦</span>Vegetarian</label>
@@ -125,6 +140,8 @@ aside h2{font-size:1.15rem;margin-bottom:.6rem}
     </div><small>Tap all that apply. Leave empty if none.</small></fieldset>
   <label class="field"><b>📍 City</b><select id="city"></select></label>
   <label class="field"><b>💰 Budget per order (₹)</b><input id="budget" type="number" min="50" value="500"></label>
+  <label class="field"><b>🏠 Delivery address (optional)</b><input id="address" type="text" maxlength="200" placeholder="Flat, street, area"></label>
+  </div>
   <button class="btn go" id="go">Start chatting</button>
   <p id="startErr" role="alert"></p>
 </main>
@@ -174,18 +191,34 @@ async function loadCities(attempt = 1) {
   }
 }
 loadCities();
-$("#go").onclick = async () => {
+let mode = "quick";
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#authFields").classList.toggle("hidden", mode === "quick");
+  $("#profileFields").classList.toggle("hidden", mode === "login");
+  $("#password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("#go").textContent = {quick: "Start chatting", signup: "Create account", login: "Log in"}[mode];
   $("#startErr").textContent = "";
-  const profile = {diet: document.querySelector("input[name=diet]:checked").value, city: $("#city").value, budget: +$("#budget").value || 500,
-    allergens: [...document.querySelectorAll("#allergens [aria-pressed=true]")].map(b => b.dataset.v)};
-  $("#go").disabled = true;
+});
+$("#restart").onclick = () => location.reload();
+$("#go").onclick = async () => {
+  $("#startErr").textContent = ""; $("#go").disabled = true;
   try {
-    const r = await api("/api/eval/token", {method:"POST", body: JSON.stringify(profile)});
-    const data = await r.json();
+    const profile = {diet: document.querySelector("input[name=diet]:checked").value, city: $("#city").value, budget: +$("#budget").value || 500,
+      allergens: [...document.querySelectorAll("#allergens [aria-pressed=true]")].map(b => b.dataset.v), address: $("#address").value.trim()};
+    const email = $("#email").value.trim(), password = $("#password").value;
+    let path = "/api/eval/token", body = profile;
+    if (mode === "signup") { path = "/api/signup"; body = {email, password, profile}; }
+    if (mode === "login") { path = "/api/login"; body = {email, password}; }
+    const r = await api(path, {method: "POST", body: JSON.stringify(body)});
+    const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.detail || "Could not start");
     token = data.token;
-    $("#start").classList.add("hidden"); $("#app").classList.remove("hidden");
-    greet(profile.city); $("#msg").focus();
+    let city = profile.city;
+    if (mode === "login") { const me = await (await api("/api/me")).json(); city = me.city; }
+    $("#start").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#restart").classList.remove("hidden");
+    greet(city); $("#msg").focus();
   } catch (e) { $("#startErr").textContent = e.message + ". Check the details and try again."; }
   $("#go").disabled = false;
 };
@@ -212,6 +245,10 @@ function weatherIdeas(w, city) {
   return [`🌡️ It's ${w.temp}°C and pleasant in ${city}.`, null];   // mild day: show the weather, keep the usual ideas
 }
 
+async function getUsual() {
+  try { const r = await api("/api/usual"); const u = await r.json(); return u.restaurant ? u : null; } catch { return null; }
+}
+
 async function greet(city) {
   const hr = new Date().getHours();
   const slot = hr >= 5 && hr < 11 ? ["☀️", "Good morning", [["🥞", "A South Indian breakfast under ₹200"], ["🍵", "Something light and hot"]]]
@@ -228,9 +265,11 @@ async function greet(city) {
     first.textContent = `${slot[0]} ${slot[1]}! ${wi[0]} I'm Genie. Tell me what you feel like eating, or try one of these.`;
     if (wi[1]) chips = [...wi[1], slot[2][0], ["🗣️", "Kuch spicy chahiye, 300 ke andar"]];
   }
+  const u = await getUsual();
+  if (u) { const what = u.items.map(i => `${i.quantity} × ${i.name}`).join(", "); chips = [["🔁", `Your usual from ${u.restaurant}`, `Order again: ${what} from ${u.restaurant}`], ...chips]; }
   const ideas = el("div", "ideas");
-  for (const [icon, t] of chips) {
-    const b = el("button", "", icon + " " + t); b.type = "button"; b.onclick = () => send(t); ideas.append(b);
+  for (const [icon, t, msg] of chips) {
+    const b = el("button", "", icon + " " + t); b.type = "button"; b.onclick = () => send(msg || t); ideas.append(b);
   }
   c.append(ideas);
   if (w && w.error) c.append(el("div", "credit", "Weather unavailable right now (" + w.error + ")."));
@@ -371,14 +410,39 @@ async function loadCart() {
   for (const i of c.items) { const l = el("div", "line"); l.append(el("span", "", `${i.quantity} × ${i.name}`), el("span", "", "₹" + i.amount)); box.append(l); }
   const t = el("div", "line total"); t.append(el("span", "", "Total"), el("span", "", "₹" + c.total)); box.append(t);
 }
-function startTracking(id) {
-  clearInterval(poller);
+let trackCtl = null;
+function renderOrder(o) {
+  const box = $("#order"); box.replaceChildren();
+  if (o.status === "CANCELLED") { box.append(el("div", "", "❌ Order cancelled")); return; }
+  const ul = el("ul", "steps"), at = STEPS.indexOf(o.status);
+  STEPS.forEach((s, n) => { const li = el("li", n < at ? "done" : n === at ? "now done" : ""); li.append(el("i", "", LABEL[s][0]), LABEL[s][1]); ul.append(li); });
+  box.append(ul);
+}
+function pushedUpdate(o) {   // a status change pushed by the server shows up in the chat too
+  const [m, c] = genieBox(); const [icon, text] = LABEL[o.status] || ["📦", o.status];
+  c.append(el("p", "", `${icon} Order update: ${text}.`)); $("#log").append(m); scroll();
+  speak(`Order update: ${text}.`);
+}
+async function startTracking(id) {
+  clearInterval(poller); if (trackCtl) trackCtl.abort(); trackCtl = new AbortController();
+  let last = null;
+  try {
+    const r = await api(`/api/order/${id}/stream`, {signal: trackCtl.signal}); if (!r.ok) throw new Error("no stream");
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true}); let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const o = JSON.parse(buf.slice(6, i)); buf = buf.slice(i + 2);
+        renderOrder(o); if (last !== null) pushedUpdate(o); last = o.status;
+      }
+    }
+  } catch (e) { if (e.name !== "AbortError") pollOrder(id); }   // if the stream is not available, check every 4 seconds
+}
+function pollOrder(id) {
   const tick = async () => {
-    const r = await api("/api/order/" + id); if (!r.ok) return; const o = await r.json(), box = $("#order"); box.replaceChildren();
-    if (o.status === "CANCELLED") { box.append(el("div", "", "❌ Order cancelled")); clearInterval(poller); return; }
-    const ul = el("ul", "steps"), at = STEPS.indexOf(o.status);
-    STEPS.forEach((s, n) => { const li = el("li", n < at ? "done" : n === at ? "now done" : ""); li.append(el("i", "", LABEL[s][0]), LABEL[s][1]); ul.append(li); });
-    box.append(ul); if (o.status === "DELIVERED") clearInterval(poller);
+    const r = await api("/api/order/" + id); if (!r.ok) return; const o = await r.json(); renderOrder(o);
+    if (o.status === "DELIVERED" || o.status === "CANCELLED") clearInterval(poller);
   };
   tick(); poller = setInterval(tick, 4000);
 }

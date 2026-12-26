@@ -25,7 +25,7 @@ With MCP Inspector: `npx @modelcontextprotocol/inspector`, choose Streamable HTT
 
 ## Genie web app
 
-Open the live link in a browser. Choose a diet, allergies, city and budget, then chat. The page shows the tool calls as they happen, the cart as a ticket on the side, a preview card with Yes and Not yet buttons, and the order status as it moves from placed to delivered (the page checks every 4 seconds). The final text of each reply arrives all at once; the tool-call trace streams live. A conversation is limited to 40 messages.
+Open the live link in a browser. Start with a quick test profile, or sign up or log in with an email and password. Choose a diet, allergies, city, budget and an optional delivery address, then chat. The page shows the tool calls as they happen, the cart as a ticket on the side and a preview card with Yes and Not yet buttons. Once an order is placed, the server pushes each status change (placed, accepted, preparing, out for delivery, delivered) to the page over server-sent events, and every change also appears as a message in the chat. Signed-in users with past orders get a "Your usual" suggestion for the restaurant they order from most. The final text of each reply arrives all at once; the tool-call trace streams live. A conversation is limited to 40 messages.
 
 The web app needs `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the server's environment.
 
@@ -51,7 +51,7 @@ The web app needs `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the server's e
 
 ## Other endpoints
 
-`POST /api/signup` and `POST /api/login` (email, password, profile) return a token. `GET /health`.
+`POST /api/signup` and `POST /api/login` (email, password, profile) return a token. `GET /api/me` returns the signed-in profile, `GET /api/usual` the user's usual order, `GET /api/order/{id}/stream` the live order status (server-sent events). `GET /health`. All of these except sign-up, login and `/health` need the bearer token.
 
 ## Guardrails (enforced in code)
 
@@ -116,15 +116,15 @@ How to read these numbers:
 
 ## Status
 
-Done: commerce logic, Postgres storage, sign-up and login, MCP server, Genie agent (terminal and web page), deployment, evals, Hinglish replies, time-of-day and weather suggestions, and voice ordering.
+Done: commerce logic, Postgres storage, sign-up and login (API and web page), profile with address, MCP server, Genie agent (terminal and web page), deployment, evals, live order updates over server-sent events, a "your usual" suggestion from past orders, Hinglish replies, time-of-day and weather suggestions, and voice ordering.
 
-Not built: group orders, preference memory, order updates pushed over SSE or WebSocket (the page checks every 4 seconds), streaming of the reply text (the tool-call trace does stream).
+Not built: group orders, and streaming of the reply text word by word (the tool-call trace does stream).
 
 ## Known limitations
 
 - Delivery ETA is prep time plus 3 minutes per km, measured in a straight line from the centre of the user's city (no user coordinates yet).
-- A restaurant counts as closed only when `is_open` is false; `open_hours` is not checked.
-- The web page creates a quick test user from the profile form; it has no login screen yet (sign-up and login exist as API endpoints).
+- A restaurant is closed when `is_open` is false, which is the rule in the dataset's README ("restaurants with `is_open: false` must not take orders"). The `open_hours` field is deliberately not checked against the clock: it is not part of that rule, and enforcing it would make almost every restaurant unavailable at night, for example if the service is tested outside 10:00 to 23:00 India time.
+- The web page keeps the signed-in session in memory only, so reloading the page starts over. The delivery address is saved on the profile but is not used for the delivery time (see the ETA note above).
 - The Genie terminal agent uses a fixed test profile.
 
 See ARCHITECTURE.md for how it fits together.

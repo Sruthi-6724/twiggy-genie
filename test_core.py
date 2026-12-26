@@ -85,3 +85,17 @@ def test_max_spice_filter():
     assert found
     for g in found:
         for d in g["dishes"]: assert d["spice_level"] <= 1
+
+def test_account_and_usual():
+    email = f"u{core.secrets.token_hex(4)}@example.com"
+    t = core.signup(email, "password123", {"diet": "veg", "city": "Bengaluru", "allergens": [], "budget": 5000,
+                                           "address": "12 MG Road"})
+    acct = core.account(t)
+    assert acct["email"] == email and acct["address"] == "12 MG Road" and acct["city"] == "Bengaluru"
+    assert core.usual(t) is None
+    d = dish(lambda d: d["veg_type"] == "veg" and not d["allergens"])
+    for _ in range(2):
+        core.add_to_cart(t, d, 1)
+        core.place(t, core.preview(t)["confirmation_id"])
+    u = core.usual(t)
+    assert u["times"] == 2 and u["items"][0]["quantity"] == 1

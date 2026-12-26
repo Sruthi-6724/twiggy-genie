@@ -50,6 +50,10 @@ A word list detects Hinglish in the user's message. Once detected, a short langu
 
 The page calls the Open-Meteo weather service directly from the browser (no key, no server involvement) and picks fixed suggestion chips from the temperature and weather code. The server never sees the weather, and a failure only removes the weather line.
 
+## Live order updates and the usual order
+
+`GET /api/order/{id}/stream` is a server-sent events stream. The server reads the order status every 2 seconds and sends a message only when it changes; the page draws it in the side panel and adds it to the chat. If the stream fails, the page falls back to checking every 4 seconds. `GET /api/usual` finds the restaurant the user ordered from most (ties go to the most recent) and the items of their last order there, and the page offers it as a one-click suggestion that sends an ordinary chat message.
+
 ## Voice
 
 Voice runs entirely in the browser (speech recognition and speech synthesis from the browser). The server only sees the recognised text as a normal chat message, so all guardrails apply unchanged.
@@ -68,4 +72,4 @@ Passwords are hashed with scrypt and a random salt. Bearer tokens are random, an
 
 ## Known gaps
 
-ETA uses an assumed distance (see README), `open_hours` is not checked, the web page has no login screen, and the evals are not finished.
+ETA uses an assumed distance (see README) and ignores the saved address, `open_hours` is deliberately not checked, the web session lives in memory only, group orders are not built, and the evals cover 25 of the 40 sample requests.
